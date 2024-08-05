@@ -1,0 +1,163 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.renne.email.mapper.MailItemMapper">
+
+    <resultMap type="com.renne.email.domain.MailItemVo" id="MailItemVoResult">
+        <result property="mailItemId" column="mail_item_id"/>
+        <result property="mailImportHistoryId" column="mail_import_history_id"/>
+        <result property="title" column="title"/>
+        <result property="toEmail" column="to_email"/>
+        <result property="copyEmail" column="copy_email"/>
+        <result property="sendEmail" column="send_email"/>
+        <result property="filePath" column="file_path"/>
+        <result property="lastSendTime" column="last_send_time"/>
+        <result property="sendNumber" column="send_number"/>
+        <result property="status" column="status"/>
+        <result property="content" column="content"/>
+        <result property="createBy" column="create_by"/>
+        <result property="createTime" column="create_time"/>
+        <result property="updateBy" column="update_by"/>
+        <result property="updateTime" column="update_time"/>
+        <result property="remark" column="remark"/>
+        <result property="code" column="code"/>
+        <result property="fileName" column="file_name"/>
+    </resultMap>
+
+    <sql id="selectMailItemVo">
+        select t.mail_item_id,
+        t.mail_import_history_id,
+        t.title,
+        t.to_email,
+        t.copy_email,
+        t.send_email,
+        t.file_path,
+        t.last_send_time,
+        t.send_number,
+        t.status,
+        t.content,
+        t.del_flag,
+        t.dept_id,
+        t.create_by_id,
+        t.create_by,
+        t.create_time,
+        t.update_by,
+        t.update_time,
+        t.remark,
+        h.code,
+        h.file_name
+        from tb_mail_item t
+        left join tb_mail_import_history h on t.mail_import_history_id = h.mail_import_history_id
+    </sql>
+
+    <select id="selectMailItemVoList" parameterType="com.renne.email.domain.MailItemQuery" resultMap="MailItemVoResult">
+        <include refid="selectMailItemVo"/>
+        <where>
+            and t.del_flag = 0
+            <if test="mailItemId != null ">and t.mail_item_id = #{mailItemId}</if>
+            <if test="mailImportHistoryId != null ">and t.mail_import_history_id = #{mailImportHistoryId}</if>
+            <if test="title != null  and title != ''">and t.title like '%' || #{title} || '%'</if>
+            <if test="toEmail != null  and toEmail != ''">and t.to_email like '%' || #{toEmail} || '%'</if>
+            <if test="filePath != null  and filePath != ''">and t.file_path like '%' || #{filePath} || '%'</if>
+            <if test="sendEmail != null  and sendEmail != ''">and t.send_email like '%' || #{sendEmail} || '%'</if>
+            <if test="beginLastSendTime != null and beginLastSendTime != '' and endLastSendTime != null and endLastSendTime != ''">
+                and last_send_time between #{beginLastSendTime} and #{endLastSendTime}
+            </if>
+            <if test="status != null  and status != ''">and t.status = #{status}</if>
+            <if test="fileName != null  and fileName != ''">and h.file_name like '%' || #{fileName} || '%')</if>
+        </where>
+        order by t.create_time desc
+    </select>
+
+    <select id="selectMailItemVoById" parameterType="String" resultMap="MailItemVoResult">
+        <include refid="selectMailItemVo"/>
+        where t.mail_item_id = #{mailItemId}
+    </select>
+
+    <insert id="insertMailItem" parameterType="MailItem">
+        insert into tb_mail_item
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="mailItemId != null">mail_item_id,</if>
+            <if test="mailImportHistoryId != null">mail_import_history_id,</if>
+            <if test="title != null">title,</if>
+            <if test="toEmail != null">to_email,</if>
+            <if test="copyEmail != null">copy_email,</if>
+            <if test="sendEmail != null">send_email,</if>
+            <if test="filePath != null">file_path,</if>
+            <if test="lastSendTime != null">last_send_time,</if>
+            <if test="sendNumber != null">send_number,</if>
+            <if test="status != null">status,</if>
+            <if test="content != null">content,</if>
+            <if test="delFlag != null">del_flag,</if>
+            <if test="deptId != null">dept_id,</if>
+            <if test="createById != null">create_by_id,</if>
+            <if test="createBy != null">create_by,</if>
+            <if test="createTime != null">create_time,</if>
+            <if test="updateBy != null">update_by,</if>
+            <if test="updateTime != null">update_time,</if>
+            <if test="remark != null">remark,</if>
+        </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="mailItemId != null">#{mailItemId},</if>
+            <if test="mailImportHistoryId != null">#{mailImportHistoryId},</if>
+            <if test="title != null">#{title},</if>
+            <if test="toEmail != null">#{toEmail},</if>
+            <if test="copyEmail != null">#{copyEmail},</if>
+            <if test="sendEmail != null">#{sendEmail},</if>
+            <if test="filePath != null">#{filePath},</if>
+            <if test="lastSendTime != null">#{lastSendTime},</if>
+            <if test="sendNumber != null">#{sendNumber},</if>
+            <if test="status != null">#{status},</if>
+            <if test="content != null">#{content},</if>
+            <if test="delFlag != null">#{delFlag},</if>
+            <if test="deptId != null">#{deptId},</if>
+            <if test="createById != null">#{createById},</if>
+            <if test="createBy != null">#{createBy},</if>
+            <if test="createTime != null">#{createTime},</if>
+            <if test="updateBy != null">#{updateBy},</if>
+            <if test="updateTime != null">#{updateTime},</if>
+            <if test="remark != null">#{remark},</if>
+        </trim>
+    </insert>
+
+    <update id="updateMailItem" parameterType="MailItem">
+        update tb_mail_item
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="mailImportHistoryId != null">mail_import_history_id = #{mailImportHistoryId},</if>
+            <if test="title != null">title = #{title},</if>
+            <if test="toEmail != null">to_email = #{toEmail},</if>
+            <if test="copyEmail != null">copy_email = #{copyEmail},</if>
+            <if test="sendEmail != null">send_email = #{sendEmail},</if>
+            <if test="filePath != null">file_path = #{filePath},</if>
+            <if test="lastSendTime != null">last_send_time = #{lastSendTime},</if>
+            <if test="sendNumber != null">send_number = #{sendNumber},</if>
+            <if test="status != null">status = #{status},</if>
+            <if test="content != null">content = #{content},</if>
+            <if test="delFlag != null">del_flag = #{delFlag},</if>
+            <if test="deptId != null">dept_id = #{deptId},</if>
+            <if test="createById != null">create_by_id = #{createById},</if>
+            <if test="createBy != null">create_by = #{createBy},</if>
+            <if test="createTime != null">create_time = #{createTime},</if>
+            <if test="updateBy != null">update_by = #{updateBy},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+            <if test="remark != null">remark = #{remark},</if>
+        </trim>
+        where mail_item_id = #{mailItemId}
+    </update>
+
+    <delete id="deleteMailItemById" parameterType="String">
+        update tb_mail_item set del_flag = 2 where mail_item_id = #{mailItemId}
+    </delete>
+
+    <delete id="deleteMailItemByIds" parameterType="String">
+        update tb_mail_item set del_flag = 2 where mail_item_id in
+        <foreach item="mailItemId" collection="array" open="(" separator="," close=")">
+            #{mailItemId}
+        </foreach>
+    </delete>
+    <delete id="deleteMailItemByMailImportHistoryId">
+        update tb_mail_item set del_flag = 2 where mail_import_history_id = #{mailImportHistoryId}
+    </delete>
+
+</mapper>
