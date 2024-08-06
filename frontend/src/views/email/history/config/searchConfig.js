@@ -8,8 +8,8 @@ export default (otherConfig = {}) => {
                 type: 'input',
             },
             {
-                label: '导入名称',
-                field: 'name',
+                label: '导入文件名称',
+                field: 'fileName',
                 type: 'input',
             },
         ],
