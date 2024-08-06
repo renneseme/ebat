@@ -106,20 +106,25 @@ const handleImport = () => {
 }
 
 /** 发送邮件按钮操作 */
+const sendLoading = ref(false)
 const handleSendEmail = () => {
   if (tableSelected.value.length > 0) {
     const data = tableSelected.value
     const ids = data.map(item => item[idKey])
     proxy.$modal.confirm('是否确认发送邮件?').then(() => {
-      console.log('确认', ids)
+      sendLoading.value = true
       sendEmailByImportHistoryIds(ids).then((res) => {
         const {msg, code} = res
         if (code === 200) {
           console.log('发送成功')
+          sendLoading.value = false
+          proxy.$modal.notifySuccess('发送成功')
         } else {
+          sendLoading.value = false
           proxy.$modal.notifyError(msg)
         }
       })
+      proxy.$modal.notifySuccess('正在发送，请稍后查看邮件')
     }).catch(() => {
     }).finally(() => {
     })
@@ -142,7 +147,6 @@ const init = () => {
 init()
 
 const handleImportEmailAddresseeClose = () => {
-  console.log('handleImportEmailAddresseeClose')
   search()
 }
 </script>

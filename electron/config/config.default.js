@@ -152,7 +152,7 @@ module.exports = (appInfo) => {
         },
         tray: {
             enable: true,
-            title: 'EE程序',
+            title: '邮件助手',
             icon: '/public/images/tray.png'
         },
         security: {

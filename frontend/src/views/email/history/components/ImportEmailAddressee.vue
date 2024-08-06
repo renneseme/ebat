@@ -82,18 +82,6 @@ const handleFileRemove = (file, fileList) => {
   }
 }
 
-const handleSendEmail = () => {
-  const id = mailImportHistory.value.mailImportHistoryId
-  sendEmailByImportHistoryIds(id).then((res) => {
-    const {msg, code} = res
-    if (code === 200) {
-      console.log('发送成功')
-    } else {
-      proxy.$modal.notifyError(msg)
-    }
-  })
-}
-
 // 取消操作
 const handleCancel = () => {
   activeIndex.value = 1
@@ -101,6 +89,25 @@ const handleCancel = () => {
   uploadRef.value?.clearFiles()
   uploadMsg.value = ''
   handleValueChange(false)
+}
+
+const sendLoading = ref(false)
+const handleSendEmail = () => {
+  sendLoading.value = true
+  const id = mailImportHistory.value.mailImportHistoryId
+  sendEmailByImportHistoryIds(id).then((res) => {
+    const {msg, code} = res
+    if (code === 200) {
+      console.log('发送成功')
+      sendLoading.value = false
+      proxy.$modal.notifySuccess('发送成功')
+    } else {
+      sendLoading.value = false
+      proxy.$modal.notifyError(msg)
+    }
+  })
+  proxy.$modal.notifySuccess('正在发送，请稍后查看邮件')
+  handleCancel()
 }
 
 // 下一步
@@ -216,7 +223,7 @@ const handleNext = () => {
         <el-button v-if="activeIndex !== 3" :loading="loading" @click="handleCancel"> 取消</el-button>
         <el-button v-else type="primary" :loading="loading" @click="handleCancel"> 稍后发送</el-button>
         <el-button v-if="activeIndex !== 3" type="primary" @click="handleNext" :loading="loading"> 下一步</el-button>
-        <el-button v-else type="primary" @click="handleNext" :loading="loading"> 一键发送</el-button>
+        <el-button v-else type="primary" @click="handleNext" :loading="sendLoading"> 一键发送</el-button>
       </div>
     </template>
   </el-dialog>
