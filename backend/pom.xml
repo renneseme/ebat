@@ -80,12 +80,13 @@
                 <version>${bitwalker.version}</version>
             </dependency>
 
+
             <!-- pagehelper 分页插件 -->
-            <!--            <dependency>-->
-            <!--                <groupId>com.github.pagehelper</groupId>-->
-            <!--                <artifactId>pagehelper-spring-boot-starter</artifactId>-->
-            <!--                <version>${pagehelper.boot.version}</version>-->
-            <!--            </dependency>-->
+            <dependency>
+                <groupId>com.github.pagehelper</groupId>
+                <artifactId>pagehelper-spring-boot-starter</artifactId>
+                <version>${pagehelper.boot.version}</version>
+            </dependency>
 
             <!-- hutool 的依赖配置-->
             <dependency>
@@ -96,17 +97,6 @@
                 <scope>import</scope>
             </dependency>
 
-            <dependency>
-                <groupId>com.github.pagehelper</groupId>
-                <artifactId>pagehelper</artifactId>
-                <version>5.1.10</version>
-                <exclusions>
-                    <exclusion>
-                        <groupId>com.github.jsqlparser</groupId>
-                        <artifactId>jsqlparser</artifactId>
-                    </exclusion>
-                </exclusions>
-            </dependency>
             <!-- 获取系统信息 -->
             <dependency>
                 <groupId>com.github.oshi</groupId>

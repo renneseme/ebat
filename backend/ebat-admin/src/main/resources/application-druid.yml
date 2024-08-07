@@ -3,13 +3,13 @@ spring:
   datasource:
     type: com.alibaba.druid.pool.DruidDataSource
     driverClassName: org.sqlite.JDBC
-    #    url: jdbc:sqlite:backend/db/data.db?date_string_format=yyyy-MM-dd HH:mm:ss
-    url: jdbc:sqlite:db/data.db?date_string_format=yyyy-MM-dd HH:mm:ss
+    url: jdbc:sqlite:backend/db/data.db?date_string_format=yyyy-MM-dd HH:mm:ss
+    #    url: jdbc:sqlite:db/data.db?date_string_format=yyyy-MM-dd HH:mm:ss
     druid:
       # 主库数据源
       master:
-        #         url: jdbc:sqlite:backend/db/data.db?date_string_format=yyyy-MM-dd HH:mm:ss
-        url: jdbc:sqlite:db/data.db?date_string_format=yyyy-MM-dd HH:mm:ss
+        url: jdbc:sqlite:backend/db/data.db?date_string_format=yyyy-MM-dd HH:mm:ss
+      #        url: jdbc:sqlite:db/data.db?date_string_format=yyyy-MM-dd HH:mm:ss
       # 从库数据源
       slave:
         # 从数据源开关/默认关闭
