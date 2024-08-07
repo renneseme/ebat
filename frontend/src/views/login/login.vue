@@ -22,13 +22,16 @@ const codeUrl = ref('')
 const captchaEnabled = ref(false)
 const hideItems = ref([])
 // 生成验证码
-const generateCode = async () => {
-  const res = await getCodeImg()
-  if (res) {
-    codeUrl.value = 'data:image/gif;base64,' + res.img
-    formData.value.uuid = res.uuid
-    captchaEnabled.value = res.captchaEnabled === true
-  }
+const generateCode = () => {
+  getCodeImg().then((res) => {
+    if (res) {
+      codeUrl.value = 'data:image/gif;base64,' + res.img
+      formData.value.uuid = res.uuid
+      captchaEnabled.value = res.captchaEnabled === true
+    }
+  }).catch((err) => {
+    console.error(err)
+  })
 }
 const getCookie = () => {
   const username = Cookies.get('username')
@@ -112,7 +115,7 @@ const init = () => {
   // 延时调用
   setTimeout(() => {
     generateCode()
-  }, 5000)
+  }, 10000)
   getCookie()
 }
 init()

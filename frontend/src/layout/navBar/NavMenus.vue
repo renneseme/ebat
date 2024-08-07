@@ -194,7 +194,8 @@ const onLogout = () => {
       .then(() => {
         adminInfo.logOut().then(() => {
           proxy.$tab.closeAllPage().then(() => {
-            location.href = '/index'
+            // location.href = '/index'
+            location.href = '/'
           })
         })
       })
