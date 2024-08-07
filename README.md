@@ -24,9 +24,9 @@
 
 ### 截图
 
-![输入图片说明](docdemo_1.png)
-![输入图片说明](docdemo_2.png)
-![输入图片说明](docdemo_3.png)
-![输入图片说明](docdemo_2.1.png)
-![输入图片说明](docdemo_4.png)
-![输入图片说明](docdemo_5.png)
+![输入图片说明](doc/demo_1.png)
+![输入图片说明](doc/demo_2.png)
+![输入图片说明](doc/demo_3.png)
+![输入图片说明](doc/demo_2.1.png)
+![输入图片说明](doc/demo_4.png)
+![输入图片说明](doc/demo_5.png)
