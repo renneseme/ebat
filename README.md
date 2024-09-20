@@ -14,7 +14,7 @@
 - Spring Boot
 - RuoYi-Vue后端
 
-作为工具需要是一个桌面软件，由于主要技术栈在Web开发，不熟悉C#，所以选择使用electron，Java作为后端，Vue3、element-plus作为前端UI，打包成桌面软件。
+作为工具需要是一个桌面软件，由于主要技术栈在Web开发，所以选择使用electron，Java作为后端，Vue3、element-plus作为前端UI，打包成桌面软件。
 
 ### 实现
 
