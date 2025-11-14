@@ -1,0 +1,513 @@
+<template>
+  <div class="history-page">
+    <div class="page-header">
+      <h2>历史明细</h2>
+      <p>查看邮件发送历史记录</p>
+    </div>
+
+    <el-card class="content-card">
+      <template #header>
+        <div class="card-header">
+          <div class="filter-section">
+            <el-select v-model="batchId" placeholder="选择批次" style="width: 240px">
+              <el-option label="全部批次" :value="0" />
+              <el-option 
+                v-for="batch in batches" 
+                :key="batch.id" 
+                :label="`批次 ${batch.id} - ${batch.name}`" 
+                :value="batch.id" 
+              />
+            </el-select>
+            <el-select v-model="status" placeholder="选择状态" style="width: 160px; margin-left: 12px">
+              <el-option label="全部状态" value="" />
+              <el-option label="排队中" value="queued" />
+              <el-option label="已发送" value="sent" />
+              <el-option label="发送失败" value="failed" />
+            </el-select>
+            <el-input-number v-model="pageSize" :min="1" :max="100" :step="5" style="margin-left: 12px; width: 100px" />
+            <span style="margin-left: 8px">条/页</span>
+            <el-button style="margin-left: 12px" @click="load" type="primary">
+              <el-icon><Search /></el-icon>
+              查询
+            </el-button>
+          </div>
+          <div class="action-section">
+            <el-button @click="retrySelected" :disabled="selectedRows.length === 0" type="warning">
+              <el-icon><Refresh /></el-icon>
+              重发选中项
+            </el-button>
+            <el-button type="warning" @click="retryFailed">
+              <el-icon><Refresh /></el-icon>
+              重发失败项（最新批次）
+            </el-button>
+          </div>
+        </div>
+      </template>
+
+      <el-table 
+        :data="rows" 
+        height="500"
+        class="flat-table"
+        stripe
+        @selection-change="handleSelectionChange"
+      >
+        <el-table-column type="selection" width="55" />
+        <el-table-column prop="id" label="ID" width="80" />
+        <el-table-column prop="batch_id" label="批次" width="90" />
+        <el-table-column prop="recipient" label="收件人" min-width="200" />
+        <el-table-column prop="subject" label="标题" min-width="250" show-overflow-tooltip />
+        <el-table-column prop="status" label="状态" width="120">
+          <template #default="{ row }">
+            <el-tag :type="getStatusType(row.status)" size="small">
+              {{ getStatusText(row.status) }}
+            </el-tag>
+          </template>
+        </el-table-column>
+        <el-table-column prop="error_msg" label="错误信息" min-width="200" show-overflow-tooltip />
+        <el-table-column prop="sent_at" label="发送时间" width="180" />
+        <el-table-column label="操作" width="120" fixed="right">
+          <template #default="{ row }">
+            <el-button type="primary" size="small" @click="showDetails(row)">
+              <el-icon><InfoFilled /></el-icon>
+              详情
+            </el-button>
+          </template>
+        </el-table-column>
+      </el-table>
+      
+      <div class="pagination-container">
+        <el-pagination
+          v-model:current-page="currentPage"
+          :page-size="pageSize"
+          layout="prev, pager, next, jumper"
+          :total="total"
+          @current-change="handlePageChange"
+        />
+      </div>
+    </el-card>
+    
+    <!-- 详情对话框 -->
+    <el-dialog
+      v-model="detailDialogVisible"
+      title="邮件详情"
+      width="800px"
+    >
+      <el-descriptions :column="2" border>
+        <el-descriptions-item label="ID">{{ currentRow?.id }}</el-descriptions-item>
+        <el-descriptions-item label="批次">{{ currentRow?.batch_id }}</el-descriptions-item>
+        <el-descriptions-item label="收件人">{{ currentRow?.recipient }}</el-descriptions-item>
+        <el-descriptions-item label="抄送">{{ currentRow?.cc }}</el-descriptions-item>
+        <el-descriptions-item label="主题">{{ currentRow?.subject }}</el-descriptions-item>
+        <el-descriptions-item label="状态">
+          <el-tag :type="getStatusType(currentRow?.status)" size="small">
+            {{ getStatusText(currentRow?.status) }}
+          </el-tag>
+        </el-descriptions-item>
+        <el-descriptions-item label="创建时间">{{ currentRow?.created_at }}</el-descriptions-item>
+        <el-descriptions-item label="发送时间">{{ currentRow?.sent_at }}</el-descriptions-item>
+        <el-descriptions-item label="备注" span="2">{{ currentRow?.remark || '无' }}</el-descriptions-item>
+        <el-descriptions-item label="错误信息" span="2">
+          <div style="color: red; white-space: pre-wrap">{{ currentRow?.error_msg || '无' }}</div>
+        </el-descriptions-item>
+        <el-descriptions-item label="邮件正文" span="2">
+          <div style="max-height: 200px; overflow: auto; white-space: pre-wrap" v-if="currentRow?.body_is_html" v-html="currentRow?.body_text"></div>
+          <div style="max-height: 200px; overflow: auto; white-space: pre-wrap" v-else>{{ currentRow?.body_text }}</div>
+        </el-descriptions-item>
+        <el-descriptions-item label="附件" span="2">
+          <div v-if="rowAttachments.length === 0">无附件</div>
+          <ul v-else>
+            <li v-for="(attachment, index) in rowAttachments" :key="index">
+              {{ attachment.file_path }}
+            </li>
+          </ul>
+        </el-descriptions-item>
+      </el-descriptions>
+      
+      <template #footer>
+        <el-button @click="detailDialogVisible = false">关闭</el-button>
+        <el-button type="primary" @click="closeAndResend" v-if="currentRow?.status === 'failed'">重新发送</el-button>
+      </template>
+    </el-dialog>
+  </div>
+</template>
+
+<script setup lang="ts">
+import { ref, onMounted } from 'vue'
+import { Search, Refresh, InfoFilled, ArrowLeft } from '@element-plus/icons-vue'
+import { getDb } from '@/services/db'
+import { invoke } from '@tauri-apps/api/core'
+import { useAppStore } from '@/stores/app'
+import { ElMessage } from 'element-plus'
+
+// 现有变量
+const app = useAppStore()
+const status = ref('')
+const selectedRows = ref<any[]>([])
+
+// 新增变量
+const batches = ref<any[]>([])
+const batchId = ref(0)
+const currentPage = ref(1)
+const pageSize = ref(10)
+const total = ref(0)
+const detailDialogVisible = ref(false)
+const currentRow = ref<any>(null)
+const rowAttachments = ref<any[]>([])
+const rows = ref<any[]>([])
+
+// 加载批次列表
+const loadBatches = async () => {
+  try {
+    const db = await getDb()
+    batches.value = await db.select<any[]>('SELECT id, name, source_path, created_at FROM mail_batch ORDER BY id DESC')
+  } catch (error) {
+    console.error('加载批次列表失败:', error)
+    ElMessage.error('加载批次列表失败')
+  }
+}
+
+
+
+// 加载数据（支持分页和批次过滤）
+const load = async () => {
+  try {
+    const db = await getDb()
+    
+    // 构建查询条件
+    const batchIdParam = batchId.value === 0 ? null : batchId.value
+    let countQuery = 'SELECT COUNT(*) as count FROM mail_job'
+    let dataQuery = 'SELECT * FROM mail_job'
+    let countParams: any[] = []
+    let dataParams: any[] = []
+    
+    // 添加批次过滤条件
+    if (batchIdParam !== null) {
+      countQuery += ' WHERE batch_id = $1'
+      dataQuery += ' WHERE batch_id = $1'
+      countParams = [batchIdParam]
+      dataParams = [batchIdParam]
+      
+      // 添加状态过滤条件
+      if (status.value) {
+        countQuery += ' AND status = $2'
+        dataQuery += ' AND status = $2'
+        countParams.push(status.value)
+        dataParams.push(status.value)
+      }
+    } else if (status.value) {
+      // 仅状态过滤
+      countQuery += ' WHERE status = $1'
+      dataQuery += ' WHERE status = $1'
+      countParams = [status.value]
+      dataParams = [status.value]
+    }
+    
+    // 获取总数
+    const countResult = await db.select<any[]>(countQuery, countParams)
+    total.value = countResult[0]?.count || 0
+    
+    // 添加排序和分页
+    dataQuery += ' ORDER BY id ASC'
+    
+    // 计算偏移量
+    const offset = (currentPage.value - 1) * pageSize.value
+    dataQuery += ` LIMIT $${dataParams.length + 1} OFFSET $${dataParams.length + 2}`
+    dataParams.push(pageSize.value, offset)
+    
+    // 获取分页数据
+    rows.value = await db.select<any[]>(dataQuery, dataParams)
+  } catch (error) {
+    console.error('加载数据失败:', error)
+    ElMessage.error('加载数据失败')
+  }
+}
+
+// 处理分页变化
+const handlePageChange = (page: number) => {
+  currentPage.value = page
+  load()
+}
+
+// 处理选择变化
+const handleSelectionChange = (selection: any[]) => {
+  selectedRows.value = selection
+}
+
+// 状态相关方法
+const getStatusType = (status: string) => {
+  switch (status) {
+    case 'queued': return 'info'
+    case 'sent': return 'success'
+    case 'failed': return 'danger'
+    default: return ''
+  }
+}
+
+const getStatusText = (status: string) => {
+  switch (status) {
+    case 'queued': return '排队中'
+    case 'sent': return '已发送'
+    case 'failed': return '发送失败'
+    default: return status
+  }
+}
+
+// 详情相关方法
+const showDetails = async (row: any) => {
+  currentRow.value = row
+  
+  try {
+    // 获取附件信息
+    const db = await getDb()
+    rowAttachments.value = await db.select<any[]>('SELECT * FROM mail_attachment WHERE job_id = $1', [row.id])
+  } catch (error) {
+    console.error('获取附件信息失败:', error)
+    rowAttachments.value = []
+  }
+  
+  detailDialogVisible.value = true
+}
+
+const closeAndResend = async () => {
+  detailDialogVisible.value = false
+  // 将当前行添加到选中行并执行重发
+  if (currentRow.value) {
+    selectedRows.value = [currentRow.value]
+    try {
+      await retrySelected()
+    } catch (error) {
+      console.error('重发失败:', error)
+      ElMessage.error('重发失败，请稍后重试')
+    }
+  }
+}
+
+// 重发选中项
+const retrySelected = async () => {
+  if (selectedRows.value.length === 0) return
+  
+  try {
+    await app.loadSmtpSettings()
+    
+    const db = await getDb()
+    const items = [] as any[]
+    
+    for (const row of selectedRows.value) {
+      // 允许重发已发送、发送失败或排队中的数据
+      if (!['sent', 'failed', 'queued'].includes(row.status)) {
+        continue
+      }
+      
+      const attachments = await db.select<{ file_path: string }[]>('SELECT file_path FROM mail_attachment WHERE job_id = $1', [row.id])
+      const atts = attachments.map(a => a.file_path)
+      
+      items.push({
+        recipient: String(row.recipient || ''),
+        cc: String(row.cc || ''),
+        subject: String(row.subject || ''),
+        body_text: String(row.body_text || ''),
+        body_is_html: !!row.body_is_html,
+        attachments: atts
+      })
+    }
+    
+    if (!items.length) {
+      ElMessage.warning('没有符合条件的邮件可以重发')
+      return
+    }
+    
+    await invoke('send_bulk', {
+      settings: app.smtpSettings,
+      items,
+      concurrency: 3,
+      rateLimitPerMin: 60
+    })
+    
+    ElMessage.success(`成功提交 ${items.length} 封邮件进行重发`)
+    await load()
+  } catch (error) {
+    console.error('重发失败:', error)
+    ElMessage.error('重发失败，请检查日志')
+  }
+}
+
+// 重发失败项（最新批次）
+const retryFailed = async () => {
+  try {
+    await app.loadSmtpSettings()
+    
+    const db = await getDb()
+    const batch = await db.select<{ id: number }[]>('SELECT id FROM mail_batch ORDER BY id DESC LIMIT 1')
+    const bid = batch[0]?.id || 0
+    
+    if (!bid) {
+      ElMessage.warning('没有找到批次数据')
+      return
+    }
+    
+    const failedJobs = await db.select<any[]>('SELECT * FROM mail_job WHERE batch_id = $1 AND status = $2 ORDER BY id ASC', [bid, 'failed'])
+    
+    if (failedJobs.length === 0) {
+      ElMessage.warning('当前批次没有发送失败的邮件')
+      return
+    }
+    
+    const items = [] as any[]
+    for (const job of failedJobs) {
+      const attachments = await db.select<{ file_path: string }[]>('SELECT file_path FROM mail_attachment WHERE job_id = $1', [job.id])
+      const atts = attachments.map(a => a.file_path)
+      
+      items.push({
+        recipient: String(job.recipient || ''),
+        cc: String(job.cc || ''),
+        subject: String(job.subject || ''),
+        body_text: String(job.body_text || ''),
+        body_is_html: !!job.body_is_html,
+        attachments: atts
+      })
+    }
+    
+    await invoke('send_bulk', {
+      settings: app.smtpSettings,
+      items,
+      concurrency: 3,
+      rateLimitPerMin: 60
+    })
+    
+    ElMessage.success(`成功提交 ${items.length} 封邮件进行重发`)
+    await load()
+  } catch (error) {
+    console.error('重发失败:', error)
+    ElMessage.error('重发失败，请检查日志')
+  }
+}
+
+// 组件挂载时加载数据
+onMounted(async () => {
+  await app.loadSmtpSettings()
+  await loadBatches()
+  await load()
+})
+</script>
+
+<style scoped>
+.history-page {
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+.page-header {
+  margin-bottom: 24px;
+}
+
+.page-header h2 {
+  margin: 0 0 8px 0;
+  font-size: 24px;
+  font-weight: 600;
+  color: #1f2937;
+}
+
+.page-header p {
+  margin: 0;
+  color: #6b7280;
+  font-size: 14px;
+}
+
+.content-card {
+  border-radius: 12px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+  border: none;
+}
+
+.card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+
+.filter-section {
+  display: flex;
+  align-items: center;
+}
+
+.action-section {
+  display: flex;
+  align-items: center;
+}
+
+.flat-table {
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.flat-table :deep(.el-table__header) {
+  background: #f8fafc;
+}
+
+.flat-table :deep(.el-table__header th) {
+  background: #f8fafc;
+  border-bottom: 1px solid #e5e7eb;
+  color: #374151;
+  font-weight: 600;
+  font-size: 14px;
+  padding: 16px 12px;
+}
+
+.flat-table :deep(.el-table__body tr) {
+  transition: all 0.3s ease;
+}
+
+.flat-table :deep(.el-table__body tr:hover) {
+  background: #f8fafc;
+  transform: translateY(-1px);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+}
+
+.flat-table :deep(.el-table__body td) {
+  padding: 16px 12px;
+  border-bottom: 1px solid #f3f4f6;
+  font-size: 14px;
+  color: #1f2937;
+}
+
+.flat-table :deep(.el-table--striped .el-table__body tr.el-table__row--striped td) {
+  background: #fafbfc;
+}
+
+.flat-table :deep(.el-tag) {
+  border-radius: 6px;
+  font-weight: 500;
+  padding: 2px 8px;
+  font-size: 12px;
+}
+
+.pagination-container {
+  display: flex;
+  justify-content: center;
+  margin-top: 20px;
+}
+
+/* 响应式设计 */
+@media (max-width: 768px) {
+  .history-page {
+    padding: 0 16px;
+  }
+  
+  .card-header {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  
+  .filter-section {
+    width: 100%;
+    justify-content: flex-start;
+  }
+  
+  .action-section {
+    width: 100%;
+    justify-content: flex-start;
+  }
+}
+</style>

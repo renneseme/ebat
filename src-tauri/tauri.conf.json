@@ -1,0 +1,17 @@
+{
+  "build": {
+    "devUrl": "http://localhost:5173",
+    "frontendDist": "../dist"
+  },
+  "productName": "邮件批量发送工具",
+  "mainBinaryName": "ebat",
+  "identifier": "com.ebat.app",
+  "plugins": {
+    "sql": {
+      "preload": ["sqlite:ebat.db"]
+    }
+  },
+  "app": {
+    "windows": [{"title": "邮件批量发送工具", "width": 1200, "height": 800}]
+  }
+}
