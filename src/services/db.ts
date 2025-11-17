@@ -80,6 +80,21 @@ export async function getJobAttachments(jobId: number) {
   return db.select<any[]>('SELECT * FROM mail_attachment WHERE job_id = $1', [jobId])
 }
 
+// 获取首页统计数据
+export async function getDashboardStats() {
+  const db = await getDb()
+  const total = await db.select<{ count: number }[]>('SELECT COUNT(*) as count FROM mail_job')
+  const sent = await db.select<{ count: number }[]>('SELECT COUNT(*) as count FROM mail_job WHERE status = $1', ['sent'])
+  const pending = await db.select<{ count: number }[]>('SELECT COUNT(*) as count FROM mail_job WHERE status = $1', ['queued'])
+  const failed = await db.select<{ count: number }[]>('SELECT COUNT(*) as count FROM mail_job WHERE status = $1', ['failed'])
+  return {
+    totalEmails: total[0]?.count || 0,
+    sentEmails: sent[0]?.count || 0,
+    pendingEmails: pending[0]?.count || 0,
+    failedEmails: failed[0]?.count || 0
+  }
+}
+
 // 邮箱配置相关的数据库操作
 export interface EmailConfig {
   id?: number
@@ -138,16 +153,18 @@ export async function deleteEmailConfig(id: number): Promise<void> {
   await db.execute('DELETE FROM email_config WHERE id = $1', [id])
 }
 
-// 设置激活的邮箱配置（只能有一个激活）
-export async function setActiveEmailConfig(id: number): Promise<void> {
+// 设置激活的邮箱配置（只能有一个激活，传入null表示禁用所有）
+export async function setActiveEmailConfig(id: number | null): Promise<void> {
   const db = await getDb()
   const updatedAt = new Date().toISOString()
   
   // 首先禁用所有其他配置
   await db.execute('UPDATE email_config SET is_active = 0, updated_at = $1 WHERE is_active = 1', [updatedAt])
   
-  // 然后激活指定的配置
-  await db.execute('UPDATE email_config SET is_active = 1, updated_at = $1 WHERE id = $2', [updatedAt, id])
+  // 如果传入了有效的id，则激活指定的配置
+  if (id !== null) {
+    await db.execute('UPDATE email_config SET is_active = 1, updated_at = $1 WHERE id = $2', [updatedAt, id])
+  }
 }
 
 // 获取系统设置

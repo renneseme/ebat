@@ -6,6 +6,9 @@ use lettre::address::Address;
 use lettre::transport::smtp::client::{Tls, TlsParameters};
 use tauri::Emitter;
 use std::{fs, path::Path};
+use std::sync::atomic::{AtomicU32, Ordering};
+use std::sync::Arc;
+use chrono;
 
 #[derive(Deserialize, Clone)]
 pub struct SmtpSettings {
@@ -56,6 +59,16 @@ pub struct MailItem {
 pub struct BulkResult {
     pub sent: u32,
     pub failed: u32,
+}
+
+#[derive(Serialize)]
+pub struct BatchProgress {
+    pub batch_id: u32,
+    pub total_items: u32,
+    pub completed_items: u32,
+    pub sent_count: u32,
+    pub failed_count: u32,
+    pub progress_percentage: f32,
 }
 
 fn expand_paths(paths: &[String], base_dir: Option<&str>) -> Vec<String> {
@@ -151,14 +164,14 @@ pub async fn send_bulk(
 ) -> Result<BulkResult, String> {
     let creds = Credentials::new(settings.smtp_user.clone(), settings.smtp_secret.clone());
     let transport = match settings.protocol.to_lowercase().as_str() {
-        "plain" => SmtpTransport::builder_dangerous(&settings.smtp_host).port(settings.smtp_port).credentials(creds).build(),
+        "plain" => SmtpTransport::builder_dangerous(&settings.smtp_host).port(settings.smtp_port).credentials(creds.clone()).build(),
         "ssl" => {
             let params = TlsParameters::new(settings.smtp_host.clone()).map_err(|e| e.to_string())?;
-            SmtpTransport::relay(&settings.smtp_host).map_err(|e| e.to_string())?.port(settings.smtp_port).tls(Tls::Wrapper(params)).credentials(creds).build()
+            SmtpTransport::relay(&settings.smtp_host).map_err(|e| e.to_string())?.port(settings.smtp_port).tls(Tls::Wrapper(params)).credentials(creds.clone()).build()
         }
         _ => {
             let params = TlsParameters::new(settings.smtp_host.clone()).map_err(|e| e.to_string())?;
-            SmtpTransport::relay(&settings.smtp_host).map_err(|e| e.to_string())?.port(settings.smtp_port).tls(Tls::Opportunistic(params)).credentials(creds).build()
+            SmtpTransport::relay(&settings.smtp_host).map_err(|e| e.to_string())?.port(settings.smtp_port).tls(Tls::Opportunistic(params)).credentials(creds.clone()).build()
         }
     };
 
@@ -166,8 +179,27 @@ pub async fn send_bulk(
     let rate = rate_limit_per_min.unwrap_or(60);
     let interval_ms = if rate == 0 { 0 } else { (60_000u32 / rate) as u64 };
     let semaphore = std::sync::Arc::new(tokio::sync::Semaphore::new(conc));
-    let sent: u32 = 0;
-    let failed: u32 = 0;
+    
+    // 原子计数器用于准确统计
+    let sent_count = Arc::new(AtomicU32::new(0));
+    let failed_count = Arc::new(AtomicU32::new(0));
+    let completed_count = Arc::new(AtomicU32::new(0));
+    
+    let total_items = items.len() as u32;
+    let started_at = chrono::Utc::now().to_rfc3339();
+    
+    // 发送批次开始事件
+    let batch_id = chrono::Utc::now().timestamp() as u32;
+    app.emit("mail:batch_started", serde_json::json!({
+        "batch_id": batch_id,
+        "total_items": total_items,
+        "started_at": started_at,
+        "concurrency": conc,
+        "rate_limit": rate
+    })).ok();
+
+    // 收集所有任务句柄用于等待完成
+    let mut handles = Vec::new();
 
     for (idx, item) in items.into_iter().enumerate() {
         let permit = semaphore.clone().acquire_owned().await.map_err(|e| e.to_string())?;
@@ -175,20 +207,117 @@ pub async fn send_bulk(
         let app = app.clone();
         let base_dir = base_dir.clone();
         let settings_cloned = settings.clone();
-        tokio::spawn(async move {
+        
+        let sent_count_clone = sent_count.clone();
+        let failed_count_clone = failed_count.clone();
+        let completed_count_clone = completed_count.clone();
+        
+        let handle = tokio::spawn(async move {
             let _p = permit;
+            
+            // 发送任务开始事件
+            app.emit("mail:job_started", serde_json::json!({
+                "index": idx,
+                "job_id": item.job_id,
+                "started_at": chrono::Utc::now().to_rfc3339(),
+                "recipient": item.recipient
+            })).ok();
+            
             let res = build_message(&item, &settings_cloned, base_dir.as_deref())
                 .and_then(|msg| transport.send(&msg).map_err(|e| e.to_string()));
-            let _ = app.emit("mail:job_update", serde_json::json!({
+            
+            let (status, error_msg) = match &res {
+                Ok(_) => ("sent", None),
+                Err(e) => ("failed", Some(e.to_string()))
+            };
+            
+            // 更新计数器
+            if status == "sent" {
+                sent_count_clone.fetch_add(1, Ordering::SeqCst);
+            } else {
+                failed_count_clone.fetch_add(1, Ordering::SeqCst);
+            }
+            completed_count_clone.fetch_add(1, Ordering::SeqCst);
+            
+            let current_sent = sent_count_clone.load(Ordering::SeqCst);
+            let current_failed = failed_count_clone.load(Ordering::SeqCst);
+            let current_completed = completed_count_clone.load(Ordering::SeqCst);
+            let progress_percentage = (current_completed as f32 / total_items as f32) * 100.0;
+            
+            // 发送详细的任务更新事件
+            app.emit("mail:job_update", serde_json::json!({
                 "index": idx,
-                "status": if res.is_ok() { "sent" } else { "failed" },
-                "error": res.as_ref().err().map(|e| e.to_string())
-            }));
+                "job_id": item.job_id,
+                "batch_id": batch_id,
+                "status": status,
+                "error": error_msg,
+                "completed_at": chrono::Utc::now().to_rfc3339(),
+                "progress": format!("{}/{}", current_completed, total_items),
+                "progress_percentage": progress_percentage,
+                "total_sent": current_sent,
+                "total_failed": current_failed,
+                "total_completed": current_completed
+            })).ok();
+            
+            // 发送批次进度更新
+            if current_completed % 10 == 0 || current_completed == total_items {
+                let progress = BatchProgress {
+                    batch_id,
+                    total_items,
+                    completed_items: current_completed,
+                    sent_count: current_sent,
+                    failed_count: current_failed,
+                    progress_percentage,
+                };
+                app.emit("mail:batch_progress", serde_json::to_value(&progress).unwrap()).ok();
+            }
+            
+            res
         });
-        if interval_ms > 0 { tokio::time::sleep(std::time::Duration::from_millis(interval_ms)).await; }
+        
+        handles.push(handle);
+        
+        if interval_ms > 0 { 
+            tokio::time::sleep(std::time::Duration::from_millis(interval_ms)).await; 
+        }
     }
-    // naive wait: allow tasks to finish
-    tokio::time::sleep(std::time::Duration::from_secs(1)).await;
-    // Note: For accurate counts we would collect JoinHandles; simplify here by not aggregating.
-    Ok(BulkResult { sent, failed })
+
+    // 等待所有任务完成
+    let mut sent_total = 0u32;
+    let mut failed_total = 0u32;
+    
+    for handle in handles {
+        match handle.await {
+            Ok(Ok(_)) => sent_total += 1,
+            Ok(Err(_)) => failed_total += 1,
+            Err(_) => failed_total += 1,
+        }
+    }
+
+    let completed_at = chrono::Utc::now().to_rfc3339();
+    
+    // 发送批次完成事件
+    let duration_seconds = match chrono::DateTime::parse_from_rfc3339(&started_at) {
+        Ok(start_time) => chrono::Utc::now()
+            .signed_duration_since(start_time)
+            .num_seconds(),
+        Err(_) => chrono::Utc::now()
+            .signed_duration_since(chrono::Utc::now())
+            .num_seconds()
+    };
+    
+    app.emit("mail:batch_complete", serde_json::json!({
+        "batch_id": batch_id,
+        "completed_at": completed_at,
+        "total_sent": sent_total,
+        "total_failed": failed_total,
+        "total_items": total_items,
+        "success_rate": if total_items > 0 { (sent_total as f32 / total_items as f32) * 100.0 } else { 0.0 },
+        "duration_seconds": duration_seconds
+    })).ok();
+
+    Ok(BulkResult { 
+        sent: sent_total, 
+        failed: failed_total 
+    })
 }

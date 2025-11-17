@@ -64,7 +64,11 @@
           </template>
         </el-table-column>
         <el-table-column prop="error_msg" label="错误信息" min-width="200" show-overflow-tooltip />
-        <el-table-column prop="sent_at" label="发送时间" width="180" />
+        <el-table-column prop="sent_at" label="发送时间" width="180" >
+          <template #default="{ row }">
+            {{ formatTime(row.sent_at) }}
+          </template>
+        </el-table-column>
         <el-table-column label="操作" width="120" fixed="right">
           <template #default="{ row }">
             <el-button type="primary" size="small" @click="showDetails(row)">
@@ -103,8 +107,8 @@
             {{ getStatusText(currentRow?.status) }}
           </el-tag>
         </el-descriptions-item>
-        <el-descriptions-item label="创建时间">{{ currentRow?.created_at }}</el-descriptions-item>
-        <el-descriptions-item label="发送时间">{{ currentRow?.sent_at }}</el-descriptions-item>
+        <el-descriptions-item label="创建时间">{{ formatTime(currentRow?.created_at) }}</el-descriptions-item>
+        <el-descriptions-item label="发送时间">{{ formatTime(currentRow?.sent_at) }}</el-descriptions-item>
         <el-descriptions-item label="备注" span="2">{{ currentRow?.remark || '无' }}</el-descriptions-item>
         <el-descriptions-item label="错误信息" span="2">
           <div style="color: red; white-space: pre-wrap">{{ currentRow?.error_msg || '无' }}</div>
@@ -154,6 +158,30 @@ const detailDialogVisible = ref(false)
 const currentRow = ref<any>(null)
 const rowAttachments = ref<any[]>([])
 const rows = ref<any[]>([])
+
+/**
+ * 格式化时间显示
+ * @param time 时间戳或ISO时间字符串
+ * @returns 格式化后的时间字符串
+ */
+function formatTime(time: number | string | null): string {
+  if (!time) return '';
+  
+  try {
+    const date = new Date(time);
+    return date.toLocaleString("zh-CN", {
+      year: "numeric",
+      month: "2-digit",
+      day: "2-digit",
+      hour: "2-digit",
+      minute: "2-digit",
+      second: "2-digit",
+    });
+  } catch (error) {
+    console.error('时间格式化失败:', error);
+    return '';
+  }
+}
 
 // 加载批次列表
 const loadBatches = async () => {
@@ -207,7 +235,7 @@ const load = async () => {
     total.value = countResult[0]?.count || 0
     
     // 添加排序和分页
-    dataQuery += ' ORDER BY id ASC'
+    dataQuery += ' ORDER BY id DESC'
     
     // 计算偏移量
     const offset = (currentPage.value - 1) * pageSize.value
@@ -392,7 +420,7 @@ onMounted(async () => {
 
 <style scoped>
 .history-page {
-  max-width: 1200px;
+  max-width: 1500px;
   margin: 0 auto;
 }
 

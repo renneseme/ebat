@@ -63,8 +63,11 @@
         </el-table>
         <div style="margin-top:16px;display:flex;align-items:center;">
           <el-checkbox v-model="bodyIsHtml">正文为HTML</el-checkbox>
-          <el-button type="success" style="margin-left:16px" @click="startSend">
+          <el-button type="success" style="margin-left:16px" @click="startSend" :loading="sending">
             开始发送
+          </el-button>
+          <el-button @click="goToQueue" v-if="qs.currentBatchId" type="primary" style="margin-left:8px">
+            查看队列
           </el-button>
         </div>
       </div>
@@ -73,7 +76,8 @@
 </template>
 
 <script setup lang="ts">
-import { ref } from 'vue'
+import { ref, onMounted } from 'vue'
+import { useRouter } from 'vue-router'
 import { downloadTemplateXlsx, parseExcelFile } from '@/utils/excel'
 import { invoke } from '@tauri-apps/api/core'
 import { ElMessage } from 'element-plus'
@@ -81,12 +85,13 @@ import { useAppStore } from '@/stores/app'
 import { saveBatchAndJobs } from '@/services/db'
 import { useQueueStore } from '@/stores/queue'
 
+const router = useRouter()
 const rows = ref<any[]>([])
 const sourcePath = ref<string>('')
 const bodyIsHtml = ref(false)
+const sending = ref(false)
 const app = useAppStore()
 const qs = useQueueStore()
-
 
 function downloadTemplate() {
   downloadTemplateXlsx()
@@ -98,12 +103,20 @@ async function onFile(file: any) {
   sourcePath.value = (file?.raw?.path || '') as string
 }
 
-async function reload() { 
-  await qs.loadLatestBatch() 
+/**
+ * 导航到队列页面
+ */
+function goToQueue() {
+  router.push('/queue')
 }
 
+/**
+ * 开始发送邮件，发送完成后自动跳转到队列页面
+ */
 async function startSend() {
   if (!rows.value.length) return
+  sending.value = true
+  
   const items = rows.value.map(r => ({
     recipient: String(r.recipient || ''),
     cc: String(r.cc || ''),
@@ -112,12 +125,18 @@ async function startSend() {
     body_is_html: bodyIsHtml.value,
     attachments: String(r.attachments || '').split(';').map((s: string) => s.trim()).filter((s: string) => s.length)
   }))
+  
   try {
+    // 保存批次和任务到数据库
     await saveBatchAndJobs('导入批次', sourcePath.value, items)
+    
+    // 初始化队列状态管理
+    await qs.initialize()
     
     // 先加载最新的SMTP设置，确保使用最新配置
     await app.loadSmtpSettings()
     
+    // 开始批量发送
     await invoke('send_bulk', {
       settings: app.smtpSettings,
       items,
@@ -125,17 +144,35 @@ async function startSend() {
       concurrency: 3,
       rateLimitPerMin: 60
     })
-    ElMessage.success('已开始发送，进度事件将持续更新')
-    await reload() // 刷新队列
+    
+    ElMessage.success('已开始发送，正在跳转到队列页面查看进度...')
+    
+    // 延迟一下再刷新并跳转，确保后端已经开始处理
+    setTimeout(async () => {
+      await qs.loadLatestBatch()
+      // 自动跳转到队列页面
+      router.push('/queue')
+    }, 1000)
+    
   } catch (e: any) {
     ElMessage.error('发送失败：' + (e?.toString?.() ?? e))
+    sending.value = false
   }
 }
+
+onMounted(async () => {
+  // 页面加载时初始化队列状态
+  try {
+    await qs.initialize()
+  } catch (error) {
+    console.error('初始化队列状态失败:', error)
+  }
+})
 </script>
 
 <style scoped>
 .import-page {
-  max-width: 1200px;
+  max-width: 1500px;
   margin: 0 auto;
 }
 

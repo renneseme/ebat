@@ -41,9 +41,15 @@
         <el-table-column prop="smtp_user" label="用户名" min-width="200" />
         <el-table-column prop="is_active" label="状态" width="120">
           <template #default="{ row }">
-            <el-tag :type="row.is_active ? 'success' : 'info'" size="small">
-              {{ row.is_active ? "已启用" : "已禁用" }}
-            </el-tag>
+            <el-switch
+              v-model="row.is_active"
+              @change="handleToggleActive(row)"
+              inline-prompt
+              active-text="已启用"
+              inactive-text="已禁用"
+              active-color="#13ce66"
+              inactive-color="#bfbfbf"
+            />
           </template>
         </el-table-column>
         <el-table-column prop="created_at" label="创建时间" width="180">
@@ -53,42 +59,20 @@
         </el-table-column>
         <el-table-column label="操作" width="250" fixed="right">
           <template #default="{ row }">
-            <el-button
-              size="small"
-              @click="editConfig(row)"
-              :disabled="row.is_active"
-            >
-              <el-icon><Edit /></el-icon>
-              编辑
-            </el-button>
-            <el-button
-              size="small"
-              @click="testConfig(row)"
-              type="primary"
-              plain
-            >
-              <el-icon><Connection /></el-icon>
-              测试
-            </el-button>
-            <el-dropdown style="margin: 0 0 0 8px;">
-              <el-button size="small">
-                <el-icon><MoreFilled /></el-icon>
+            <div style="display: flex; gap: 5px">
+              <el-button size="small" @click="editConfig(row)">
+                <el-icon><Edit /></el-icon>
+                编辑
               </el-button>
-              <template #dropdown>
-                <el-dropdown-menu>
-                  <el-dropdown-item
-                    @click="toggleActive(row)"
-                    :disabled="row.is_active"
-                  >
-                    {{ row.is_active ? "已启用" : "启用" }}
-                  </el-dropdown-item>
-                  <el-dropdown-item @click="deleteConfig(row)" divided>
-                    <el-icon><Delete /></el-icon>
-                    删除
-                  </el-dropdown-item>
-                </el-dropdown-menu>
-              </template>
-            </el-dropdown>
+              <el-button size="small" @click="testConfig(row)" type="primary">
+                <el-icon><Connection /></el-icon>
+                测试
+              </el-button>
+              <el-button size="small" @click="deleteConfig(row)" type="danger">
+                <el-icon><Delete /></el-icon>
+                删除
+              </el-button>
+            </div>
           </template>
         </el-table-column>
       </el-table>
@@ -163,7 +147,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, onMounted } from "vue";
+import { ref, onMounted, onUnmounted } from "vue";
 import { ElMessage, ElMessageBox } from "element-plus";
 import {
   Plus,
@@ -265,7 +249,7 @@ const toggleActive = async (config: EmailConfig) => {
       try {
         // 解密密码
         const decryptedPassword = await decrypt(config.smtp_secret_enc);
-        
+
         app.setSmtpSettings({
           email_address: config.email_address,
           smtp_host: config.smtp_host,
@@ -275,14 +259,25 @@ const toggleActive = async (config: EmailConfig) => {
           smtp_secret: decryptedPassword,
         });
       } catch (error) {
-        console.error('获取SMTP设置失败:', error);
-        ElMessage.error('获取SMTP设置失败，请重新配置');
+        console.error("获取SMTP设置失败:", error);
+        ElMessage.error("获取SMTP设置失败，请重新配置");
       }
     }
 
-    ElMessage.success(`已启用 ${config.email_address}`);
+    // ElMessage.success(`已启用 ${config.email_address}`);
   } catch (error) {
     ElMessage.error("切换状态失败");
+  }
+};
+
+// 处理状态列的开关切换
+const handleToggleActive = async (config: EmailConfig) => {
+  try {
+    await toggleActive(config);
+  } catch (error) {
+    ElMessage.error("切换状态失败");
+    // 重新加载配置以恢复正确状态
+    await loadConfigs();
   }
 };
 
@@ -309,7 +304,7 @@ const testConfig = async (config: EmailConfig) => {
         smtp_secret: decryptedPassword,
       },
     });
-    ElMessage.success(`连接 ${config.email_address} 成功`);
+    // ElMessage.success(`连接 ${config.email_address} 成功`);
   } catch (e: any) {
     ElMessage.error(`连接失败：${e?.toString?.() ?? e}`);
   }
@@ -338,7 +333,7 @@ const deleteConfig = async (config: EmailConfig) => {
       configs.value.splice(index, 1);
     }
 
-    ElMessage.success("删除成功");
+    // ElMessage.success("删除成功");
   } catch {
     // 用户取消删除
   }
@@ -379,7 +374,7 @@ const saveConfig = async () => {
         configs.value[index] = configData;
       }
 
-      ElMessage.success("更新成功");
+      // ElMessage.success("更新成功");
     } else {
       // 新增模式
       const configData: EmailConfig = {
@@ -398,7 +393,7 @@ const saveConfig = async () => {
       configData.id = id;
 
       configs.value.unshift(configData);
-      ElMessage.success("添加成功");
+      // ElMessage.success("添加成功");
     }
 
     showAddDialog.value = false;
@@ -476,15 +471,19 @@ const loadActiveConfig = async () => {
   }
 };
 
+
 onMounted(() => {
   loadConfigs();
   loadActiveConfig();
+});
+
+onUnmounted(() => {
 });
 </script>
 
 <style scoped>
 .config-page {
-  max-width: 1200px;
+  max-width: 1500px;
   margin: 0 auto;
 }
 

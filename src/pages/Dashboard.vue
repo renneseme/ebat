@@ -100,7 +100,7 @@
     </div>
 
     <!-- 最近活动 -->
-    <div class="recent-activity">
+    <!-- <div class="recent-activity">
       <h2>最近活动</h2>
       <div class="activity-list">
         <div class="activity-item" v-for="activity in recentActivities" :key="activity.id">
@@ -115,12 +115,13 @@
           </div>
         </div>
       </div>
-    </div>
+    </div> -->
   </div>
 </template>
 
 <script setup lang="ts">
 import { ref, onMounted, onUnmounted } from 'vue'
+import { getDashboardStats } from '@/services/db'
 import { 
   Upload, 
   MessageBox, 
@@ -199,13 +200,11 @@ const updateDateTime = () => {
 }
 
 // 获取统计数据
-const fetchStats = () => {
-  // 这里可以调用API获取实际数据
-  stats.value = {
-    totalEmails: 1247,
-    sentEmails: 892,
-    pendingEmails: 298,
-    failedEmails: 57
+const fetchStats = async () => {
+  try {
+    stats.value = await getDashboardStats()
+  } catch (error) {
+    console.error('获取统计数据失败:', error)
   }
 }
 
@@ -226,7 +225,7 @@ onUnmounted(() => {
 
 <style scoped>
 .dashboard {
-  max-width: 1200px;
+  max-width: 1500px;
   margin: 0 auto;
 }
 

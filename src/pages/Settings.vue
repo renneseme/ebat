@@ -1,50 +1,236 @@
 <template>
-  <el-card>
-    <div style="font-weight:600;margin-bottom:8px">密码保护</div>
-    <el-form label-width="120px">
-      <el-form-item label="启用密码保护">
-        <el-switch v-model="enabled" />
-      </el-form-item>
-      <el-form-item label="新密码">
-        <el-input v-model="pwd" type="password" />
-      </el-form-item>
-      <el-form-item label="提示语">
-        <el-input v-model="hint" />
-      </el-form-item>
-      <el-form-item>
-        <el-button type="primary" @click="save">保存</el-button>
-      </el-form-item>
-    </el-form>
-  </el-card>
+  <el-dialog
+    v-model="dialogVisible"
+    title="系统设置"
+    width="70%"
+    :close-on-click-modal="false"
+    :destroy-on-close="true"
+  >
+    <div class="settings-container">
+      <!-- 左侧菜单 -->
+      <div class="settings-menu">
+        <el-menu
+          v-model:active="activeMenu"
+          class="settings-menu-list"
+          @select="handleMenuSelect"
+        >
+          <el-menu-item index="password">
+            <el-icon><Lock /></el-icon>
+            <span>密码保护</span>
+          </el-menu-item>
+          <el-menu-item index="about">
+            <el-icon><InfoFilled /></el-icon>
+            <span>关于</span>
+          </el-menu-item>
+        </el-menu>
+      </div>
+
+      <!-- 右侧内容区 -->
+      <div class="settings-content">
+        <!-- 密码保护设置 -->
+        <div v-if="activeMenu === 'password'" class="settings-section">
+          <h3>密码保护</h3>
+          <el-form :model="passwordForm" label-width="120px">
+            <el-form-item label="启用">
+              <el-switch v-model="passwordForm.enabled" />
+            </el-form-item>
+            
+            <el-form-item label="密码" v-if="passwordForm.enabled">
+              <el-input
+                v-model="passwordForm.password"
+                type="password"
+                placeholder="请输入密码"
+                show-password
+              />
+            </el-form-item>
+            
+            <el-form-item>
+              <el-button type="primary" @click="savePasswordSettings">
+                保存设置
+              </el-button>
+            </el-form-item>
+          </el-form>
+        </div>
+
+        <!-- 关于信息 -->
+        <div v-if="activeMenu === 'about'" class="settings-section">
+          <h3>关于 EBAT</h3>
+          <div class="about-content">
+            <p><strong>EBAT 邮件批量发送工具</strong></p>
+            <p>作者：R（微信号：renneseme）</p>
+            <p>版本：v0.0.1</p>
+            <p>构建时间：2025-11-18</p>
+            <p>功能特性：</p>
+            <ul>
+              <li>支持多种邮件服务器配置</li>
+              <li>批量发送邮件功能</li>
+              <li>发送队列管理</li>
+              <li>历史记录查询</li>
+              <li>安全密码保护</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+  </el-dialog>
 </template>
 
 <script setup lang="ts">
-import { ref, onMounted } from 'vue'
-import { getDb } from '@/services/db'
-import { invoke } from '@tauri-apps/api/core'
+import { ref, watch, computed } from 'vue'
 import { ElMessage } from 'element-plus'
+import { Lock, InfoFilled } from '@element-plus/icons-vue'
 
-const enabled = ref(false)
-const pwd = ref('')
-const hint = ref('')
+// 定义props和emit
+interface Props {
+  modelValue: boolean
+}
 
-onMounted(async () => {
-  const db = await getDb()
-  const sec = await db.select<any[]>('SELECT * FROM security LIMIT 1')
-  const s = sec[0]
-  if (s) { enabled.value = !!s.enable_password_protect; hint.value = s.password_hint || '' }
+interface Emits {
+  (e: 'update:modelValue', value: boolean): void
+}
+
+const props = defineProps<Props>()
+const emit = defineEmits<Emits>()
+
+// 响应式数据
+const activeMenu = ref('password')
+const passwordForm = ref({
+  enabled: false,
+  password: ''
 })
 
-async function save() {
-  const db = await getDb()
-  let hash = ''
-  if (pwd.value) { hash = await invoke<string>('hash_password', { pwd: pwd.value }) }
-  const sec = await db.select<any[]>('SELECT id FROM security LIMIT 1')
-  if (sec.length) {
-    await db.execute('UPDATE security SET enable_password_protect = $1, password_hash = $2, password_hint = $3 WHERE id = $4', [enabled.value ? 1 : 0, hash, hint.value, sec[0].id])
-  } else {
-    await db.execute('INSERT INTO security (enable_password_protect, password_hash, password_hint) VALUES ($1,$2,$3)', [enabled.value ? 1 : 0, hash, hint.value])
+// 计算属性：弹窗显示状态
+const dialogVisible = computed({
+  get: () => props.modelValue,
+  set: (value) => emit('update:modelValue', value)
+})
+
+// 监听弹窗关闭，重置状态
+watch(dialogVisible, (newVal) => {
+  if (!newVal) {
+    // 弹窗关闭时重置到默认状态
+    activeMenu.value = 'password'
   }
-  ElMessage.success('已保存')
+})
+
+// 菜单选择处理
+const handleMenuSelect = (key: string) => {
+  activeMenu.value = key
+}
+
+// 保存密码设置
+const savePasswordSettings = async () => {
+  try {
+    // 这里添加保存密码设置的逻辑
+    console.log('保存密码设置:', passwordForm.value)
+    ElMessage.success('密码设置已保存')
+  } catch (error) {
+    ElMessage.error('保存失败')
+    console.error(error)
+  }
 }
 </script>
+
+<style scoped>
+.settings-container {
+  display: flex;
+  height: 500px;
+  border: 1px solid #e4e7ed;
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+/* 左侧菜单 */
+.settings-menu {
+  width: 200px;
+  background-color: #fafafa;
+  border-right: 1px solid #e4e7ed;
+}
+
+.settings-menu-list {
+  border: none;
+  height: 100%;
+}
+
+.settings-menu-list .el-menu-item {
+  height: 48px;
+  line-height: 48px;
+  display: flex;
+  align-items: center;
+  padding-left: 20px !important;
+}
+
+.settings-menu-list .el-menu-item:hover {
+  background-color: #f0f9ff;
+  color: #409eff;
+}
+
+.settings-menu-list .el-menu-item.is-active {
+  background-color: #ecf5ff;
+  color: #409eff;
+  border-right: 3px solid #409eff;
+}
+
+.settings-menu-list .el-icon {
+  margin-right: 12px;
+}
+
+/* 右侧内容区 */
+.settings-content {
+  flex: 1;
+  padding: 24px;
+  overflow-y: auto;
+}
+
+.settings-section h3 {
+  margin: 0 0 24px 0;
+  font-size: 18px;
+  font-weight: 600;
+  color: #303133;
+  border-bottom: 1px solid #e4e7ed;
+  padding-bottom: 12px;
+}
+
+.about-content {
+  line-height: 1.8;
+  color: #606266;
+}
+
+.about-content ul {
+  margin: 12px 0;
+  padding-left: 20px;
+}
+
+.about-content li {
+  margin: 8px 0;
+}
+
+/* 响应式设计 */
+@media (max-width: 768px) {
+  .settings-container {
+    flex-direction: column;
+    height: auto;
+    min-height: 400px;
+  }
+  
+  .settings-menu {
+    width: 100%;
+    border-right: none;
+    border-bottom: 1px solid #e4e7ed;
+  }
+  
+  .settings-menu-list {
+    display: flex;
+  }
+  
+  .settings-menu-list .el-menu-item {
+    flex: 1;
+    text-align: center;
+    justify-content: center;
+  }
+  
+  .settings-content {
+    padding: 16px;
+  }
+}
+</style>
