@@ -92,15 +92,14 @@ npm run build
 ### 1. 首次使用
 
 1. 启动应用程序
-2. 完成用户注册/登录
-3. 配置SMTP服务器信息
-4. 下载Excel模板
+2. 配置SMTP服务器信息
+3. 下载Excel模板
 
 ### 2. 发送邮件流程
 
 ```mermaid
 graph LR
-    A[准备Excel文件] --> B[登录系统]
+    A[准备Excel文件] --> B[启动软件]
     B --> C[配置SMTP]
     C --> D[导入Excel]
     D --> E[确认发送]
