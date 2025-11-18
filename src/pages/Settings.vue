@@ -76,9 +76,10 @@
 </template>
 
 <script setup lang="ts">
-import { ref, watch, computed } from 'vue'
+import { ref, watch, computed, onMounted } from 'vue'
 import { ElMessage } from 'element-plus'
 import { Lock, InfoFilled } from '@element-plus/icons-vue'
+import { getPasswordSettings, updatePasswordSettings } from '../services/db'
 
 // 定义props和emit
 interface Props {
@@ -97,6 +98,22 @@ const activeMenu = ref('password')
 const passwordForm = ref({
   enabled: false,
   password: ''
+})
+
+// 组件挂载时从数据库加载密码保护设置
+const loadPasswordSettings = async () => {
+  try {
+    const settings = await getPasswordSettings()
+    passwordForm.value.enabled = settings.enabled
+    passwordForm.value.password = settings.password // 这里会是空字符串，因为安全考虑不返回实际密码
+  } catch (error) {
+    console.error('加载密码保护设置失败:', error)
+    ElMessage.error('加载设置失败')
+  }
+}
+
+onMounted(() => {
+  loadPasswordSettings()
 })
 
 // 计算属性：弹窗显示状态
@@ -121,8 +138,16 @@ const handleMenuSelect = (key: string) => {
 // 保存密码设置
 const savePasswordSettings = async () => {
   try {
-    // 这里添加保存密码设置的逻辑
-    console.log('保存密码设置:', passwordForm.value)
+    if (passwordForm.value.enabled && !passwordForm.value.password) {
+      ElMessage.warning('启用密码保护时必须设置密码')
+      return
+    }
+    
+    await updatePasswordSettings({
+      enabled: passwordForm.value.enabled,
+      password: passwordForm.value.password
+    })
+    
     ElMessage.success('密码设置已保存')
   } catch (error) {
     ElMessage.error('保存失败')

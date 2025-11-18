@@ -1,6 +1,6 @@
 import Database from '@tauri-apps/plugin-sql'
 
-let dbPromise: Promise<ReturnType<typeof Database.load>>
+let dbPromise: Promise<Database>;
 
 export async function getDb() {
   if (!dbPromise) {
@@ -104,7 +104,7 @@ export interface EmailConfig {
   protocol: 'ssl' | 'starttls' | 'plain'
   smtp_user: string
   smtp_secret_enc: string
-  is_active: boolean
+  is_active: number
   created_at?: string
   updated_at?: string
 }
@@ -172,6 +172,53 @@ export async function getSystemSettings(): Promise<any> {
   const db = await getDb()
   const settings = await db.select<any[]>('SELECT * FROM system_settings WHERE id = 1')
   return settings.length > 0 ? settings[0] : null
+}
+
+// 获取密码保护设置
+export async function getPasswordSettings(): Promise<any> {
+  const db = await getDb()
+  const settings = await db.select<any[]>('SELECT * FROM security WHERE id = 1')
+  if (settings.length > 0) {
+    return {
+      enabled: settings[0].enable_password_protect === 1,
+      password: '' // 不返回实际密码，安全性考虑
+    }
+  } else {
+    // 如果没有设置记录，创建默认记录
+    await db.execute(
+      'INSERT INTO security (id, enable_password_protect, password_hash, password_hint) VALUES (1, 0, null, null)'
+    )
+    return {
+      enabled: false,
+      password: ''
+    }
+  }
+}
+
+// 更新密码保护设置
+export async function updatePasswordSettings(settings: { enabled: boolean; password: string }): Promise<void> {
+  const db = await getDb()
+  if (settings.enabled && settings.password) {
+    // 如果启用且有密码，需要哈希密码
+    const { hashPassword } = await import('../utils/crypto')
+    const passwordHash = await hashPassword(settings.password)
+    await db.execute(
+      'INSERT OR REPLACE INTO security (id, enable_password_protect, password_hash, password_hint) VALUES (1, 1, $1, $2)',
+      [passwordHash, null]
+    )
+  } else if (settings.enabled && !settings.password) {
+    // 启用但没有密码
+    await db.execute(
+      'INSERT OR REPLACE INTO security (id, enable_password_protect, password_hash, password_hint) VALUES (1, 1, $1, $2)',
+      [null, null]
+    )
+  } else {
+    // 禁用密码保护
+    await db.execute(
+      'INSERT OR REPLACE INTO security (id, enable_password_protect, password_hash, password_hint) VALUES (1, 0, $1, $2)',
+      [null, null]
+    )
+  }
 }
 
 // 更新系统设置

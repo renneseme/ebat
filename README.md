@@ -5,9 +5,38 @@
 [![TypeScript](https://img.shields.io/badge/TypeScript-5.0-3178C6?logo=typescript)](https://www.typescriptlang.org)
 [![License](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
-一个基于Tauri框架开发的跨平台邮件批量发送工具，支持Excel文件导入，实现高效的邮件营销和通知发送。
+一个基于Tauri框架开发的跨平台邮件批量发送工具，支持Excel文件导入，实现高效的批量邮件发送。
 
-![EBAT Screenshot](docs/screenshot.png)
+## 📖 项目来源
+
+本项目是在近期Trae Solo上线后，尝试将原项目进行重构的成果，之前了解过Tauri框架，打包体积小，Electron框架打包出来的应用体积较大，而且本项目功能相对简单，使用Electron打包完成后得到100M+大小，个人感觉没有必要，所以尝试Tauri框架并重构。原项目是为了解决女朋友工作中每月需要批量发送数百封带附件邮件的痛点而开发的。在没有Rust语言基础的情况下，借助Trae Solo的强大功能，仅耗费2天时间就完成了从Electron+Java架构到Tauri+Rust架构的重构。
+
+原项目说明可查看：[原项目说明.md](.trae/documents/原项目说明.md)
+
+特别感谢Trae团队提供的强大工具和支持，使这一跨语言、跨框架的重构成为可能！
+
+## 🖼️ 应用截图
+
+### 首页
+![首页](doc/首页.png)
+
+### 邮箱配置
+![邮箱配置](doc/邮箱配置.png)
+
+### 导入邮件
+![导入邮件](doc/导入邮件.png)
+
+### 发送队列
+![发送队列](doc/发送队列.png)
+
+### 历史明细
+![历史明细](doc/历史明细.png)
+
+### 设置
+![设置](doc/设置.png)
+
+### 关于
+![关于](doc/关于.png)
 
 ## ✨ 主要特性
 
@@ -85,6 +114,27 @@ graph LR
 |------------|----------|----------|----------|----------|
 | user1@example.com | cc@example.com | 标题1 | 内容1 | file1.pdf |
 | user2@example.com | | 标题2 | 内容2 | |
+
+## 🏗️ 重构亮点
+
+### 技术架构对比
+
+| 特性 | 原项目 | 重构后 |
+|------|--------|--------|
+| 框架 | Electron + Java | Tauri + Rust |
+| 包体积 | 较大（包含JRE和Electron运行时） | 极小（原生系统调用，无冗余运行时） |
+| 性能 | 中等 | 优秀（Rust原生性能） |
+| 启动速度 | 较慢 | 极快 |
+| 内存占用 | 较高 | 较低 |
+| 开发语言 | JavaScript + Java | TypeScript + Rust |
+
+### 重构优势
+
+- **极致轻量化**：包体积大幅减小，启动速度提升数倍
+- **性能提升**：Rust的原生性能优势带来更流畅的用户体验
+- **安全性增强**：Rust的内存安全特性减少潜在漏洞
+- **开发效率**：借助Trae Solo实现跨语言快速开发
+- **跨平台支持**：保持对Windows、macOS、Linux的良好支持
 
 ## 🏗️ 项目架构
 
@@ -187,14 +237,6 @@ npm run type-check
 - [x] 队列管理系统
 - [x] 历史记录功能
 
-### 待开发 🔄
-
-- [ ] 邮件模板系统
-- [ ] 高级筛选功能
-- [ ] 发送统计报表
-- [ ] 多语言支持
-- [ ] 插件扩展机制
-
 ## 🤝 贡献指南
 
 1. Fork 本仓库
@@ -209,9 +251,9 @@ npm run type-check
 
 ## 📞 联系方式
 
-- 项目作者：[Your Name]
-- 邮箱：[your.email@example.com]
-- 项目主页：[https://github.com/your-username/ebat]
+- 项目作者：Renne
+- 邮箱：rennex@qq.com
+- 项目主页：[https://gitee.com/renneseme/ebat]
 
 ## 🙏 致谢
 

@@ -12,6 +12,6 @@
     }
   },
   "app": {
-    "windows": [{"title": "邮件批量发送工具", "width": 1500, "height": 900, "decorations": false}]
+    "windows": [{"title": "邮件批量发送工具", "width": 1600, "height": 900, "decorations": false}]
   }
 }

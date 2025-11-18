@@ -7,6 +7,28 @@
  * 在生产环境中，建议使用更安全的加密方法
  */
 
+/**
+ * 使用Web Crypto API进行密码哈希
+ * 使用SHA-256算法
+ */
+export async function hashPassword(password: string): Promise<string> {
+  try {
+    const encoder = new TextEncoder()
+    const data = encoder.encode(password)
+    const hashBuffer = await crypto.subtle.digest('SHA-256', data)
+    const hashArray = Array.from(new Uint8Array(hashBuffer))
+    const hashHex = hashArray.map(b => b.toString(16).padStart(2, '0')).join('')
+    return `hashed_${hashHex}`
+  } catch (error) {
+    console.error('Password hashing failed:', error)
+    // 如果哈希失败，使用简单的base64编码作为后备
+    const encoder = new TextEncoder()
+    const dataBuffer = encoder.encode(password)
+    const base64String = btoa(String.fromCharCode(...dataBuffer))
+    return `hashed_fallback_${base64String}`
+  }
+}
+
 export async function encrypt(data: string): Promise<string> {
   try {
     // 使用Base64编码进行简单加密

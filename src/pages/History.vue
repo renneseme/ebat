@@ -24,7 +24,7 @@
               <el-option label="已发送" value="sent" />
               <el-option label="发送失败" value="failed" />
             </el-select>
-            <el-input-number v-model="pageSize" :min="1" :max="100" :step="5" style="margin-left: 12px; width: 100px" />
+            <el-input-number v-model="pageSize" :min="1" :max="100" :step="5" style="margin-left: 12px; width: 120px" />
             <span style="margin-left: 8px">条/页</span>
             <el-button style="margin-left: 12px" @click="load" type="primary">
               <el-icon><Search /></el-icon>

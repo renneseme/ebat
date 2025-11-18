@@ -27,10 +27,10 @@
         <el-table-column
           prop="email_address"
           label="邮箱地址"
-          min-width="200"
+          min-width="230"
         />
         <el-table-column prop="smtp_host" label="SMTP服务器" min-width="150" />
-        <el-table-column prop="smtp_port" label="端口" width="80" />
+        <el-table-column prop="smtp_port" label="端口" width="100" />
         <el-table-column prop="protocol" label="协议" width="100">
           <template #default="{ row }">
             <el-tag size="small" :type="getProtocolType(row.protocol)">
@@ -38,13 +38,15 @@
             </el-tag>
           </template>
         </el-table-column>
-        <el-table-column prop="smtp_user" label="用户名" min-width="200" />
+        <el-table-column prop="smtp_user" label="用户名" min-width="230" />
         <el-table-column prop="is_active" label="状态" width="120">
           <template #default="{ row }">
             <el-switch
               v-model="row.is_active"
-              @change="handleToggleActive(row)"
+              @click="handleToggleActive(row)"
               inline-prompt
+              :active-value="1"
+              :inactive-value="0"
               active-text="已启用"
               inactive-text="已禁用"
               active-color="#13ce66"
@@ -52,12 +54,12 @@
             />
           </template>
         </el-table-column>
-        <el-table-column prop="created_at" label="创建时间" width="180">
+        <el-table-column prop="created_at" label="创建时间" width="230">
           <template #default="{ row }">
             {{ new Date(row.created_at).toLocaleString() }}
           </template>
         </el-table-column>
-        <el-table-column label="操作" width="250" fixed="right">
+        <el-table-column label="操作" width="300" fixed="right">
           <template #default="{ row }">
             <div style="display: flex; gap: 5px">
               <el-button size="small" @click="editConfig(row)">
@@ -90,6 +92,7 @@
         :model="configForm"
         :rules="configRules"
         label-width="120px"
+        class="config-form"
       >
         <el-form-item label="邮箱地址" prop="email_address">
           <el-input
@@ -130,7 +133,11 @@
           />
         </el-form-item>
         <el-form-item label="是否启用" v-if="configForm.id">
-          <el-switch v-model="configForm.is_active" />
+          <el-switch
+            v-model="configForm.is_active"
+            :active-value="1"
+            :inactive-value="0"
+          />
         </el-form-item>
       </el-form>
 
@@ -188,7 +195,7 @@ const configForm = ref<EmailConfig & { smtp_secret: string }>({
   smtp_user: "",
   smtp_secret_enc: "",
   smtp_secret: "",
-  is_active: false,
+  is_active: 0,
   created_at: undefined,
   updated_at: undefined,
 });
@@ -214,6 +221,7 @@ const loadConfigs = async () => {
   try {
     loading.value = true;
     configs.value = await getEmailConfigs();
+    console.log('loadConfigs', configs.value)
   } catch (error) {
     ElMessage.error("加载配置列表失败");
   } finally {
@@ -236,26 +244,25 @@ const toggleActive = async (config: EmailConfig) => {
   try {
     if (!config.id) return;
 
+    console.log('toggleActive', config.is_active)
     await setActiveEmailConfig(config.id);
 
-    // 更新本地状态
-    configs.value.forEach((item) => {
-      item.is_active = false;
-    });
-    config.is_active = true;
+    // 重新加载配置列表以确保数据一致性
+    await loadConfigs();
 
     // 获取激活配置的SMTP设置
-    if (config.is_active) {
+    const activeConfig = configs.value.find(item => item.is_active);
+    if (activeConfig) {
       try {
         // 解密密码
-        const decryptedPassword = await decrypt(config.smtp_secret_enc);
+        const decryptedPassword = await decrypt(activeConfig.smtp_secret_enc);
 
         app.setSmtpSettings({
-          email_address: config.email_address,
-          smtp_host: config.smtp_host,
-          smtp_port: config.smtp_port,
-          protocol: config.protocol,
-          smtp_user: config.smtp_user,
+          email_address: activeConfig.email_address,
+          smtp_host: activeConfig.smtp_host,
+          smtp_port: activeConfig.smtp_port,
+          protocol: activeConfig.protocol,
+          smtp_user: activeConfig.smtp_user,
           smtp_secret: decryptedPassword,
         });
       } catch (error) {
@@ -264,7 +271,7 @@ const toggleActive = async (config: EmailConfig) => {
       }
     }
 
-    // ElMessage.success(`已启用 ${config.email_address}`);
+    ElMessage.success(`已启用 ${config.email_address}`);
   } catch (error) {
     ElMessage.error("切换状态失败");
   }
@@ -304,7 +311,7 @@ const testConfig = async (config: EmailConfig) => {
         smtp_secret: decryptedPassword,
       },
     });
-    // ElMessage.success(`连接 ${config.email_address} 成功`);
+    ElMessage.success(`连接 ${config.email_address} 成功`);
   } catch (e: any) {
     ElMessage.error(`连接失败：${e?.toString?.() ?? e}`);
   }
@@ -327,11 +334,8 @@ const deleteConfig = async (config: EmailConfig) => {
 
     await deleteEmailConfig(config.id);
 
-    // 删除本地状态
-    const index = configs.value.findIndex((item) => item.id === config.id);
-    if (index > -1) {
-      configs.value.splice(index, 1);
-    }
+    // 重新加载配置列表以确保数据一致性
+    await loadConfigs();
 
     // ElMessage.success("删除成功");
   } catch {
@@ -366,14 +370,6 @@ const saveConfig = async () => {
 
       await updateEmailConfig(configData);
 
-      // 更新本地状态
-      const index = configs.value.findIndex(
-        (item) => item.id === editingConfig.value!.id
-      );
-      if (index > -1) {
-        configs.value[index] = configData;
-      }
-
       // ElMessage.success("更新成功");
     } else {
       // 新增模式
@@ -389,12 +385,13 @@ const saveConfig = async () => {
         updated_at: new Date().toISOString(),
       };
 
-      const id = await addEmailConfig(configData);
-      configData.id = id;
+      await addEmailConfig(configData);
 
-      configs.value.unshift(configData);
       // ElMessage.success("添加成功");
     }
+
+    // 重新加载配置列表以确保数据一致性
+    await loadConfigs();
 
     showAddDialog.value = false;
     resetForm();
@@ -417,7 +414,7 @@ const resetForm = () => {
     smtp_user: "",
     smtp_secret_enc: "",
     smtp_secret: "",
-    is_active: false,
+    is_active: 0,
     created_at: undefined,
     updated_at: undefined,
   };
@@ -482,91 +479,336 @@ onUnmounted(() => {
 </script>
 
 <style scoped>
+/* Canvas风格配置页面样式 */
 .config-page {
-  max-width: 1500px;
+  max-width: 1400px;
   margin: 0 auto;
+  padding: 0;
 }
 
+/* Canvas风格页面头部 */
 .page-header {
-  margin-bottom: 24px;
+  margin-bottom: 32px;
+  position: relative;
+  padding-left: 16px;
+}
+
+.page-header::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 4px;
+  background: linear-gradient(135deg, var(--canvas-primary) 0%, var(--canvas-primary-light) 100%);
+  border-radius: 2px;
 }
 
 .page-header h2 {
-  margin: 0 0 8px 0;
-  font-size: 24px;
-  font-weight: 600;
-  color: #1f2937;
+  font-size: 32px;
+  font-weight: 800;
+  color: var(--canvas-text-primary);
+  margin: 0 0 12px;
+  letter-spacing: -0.025em;
+  line-height: 1.2;
 }
 
 .page-header p {
+  color: var(--canvas-text-secondary);
+  font-size: 16px;
   margin: 0;
-  color: #6b7280;
-  font-size: 14px;
+  font-weight: 500;
 }
 
+/* Canvas风格卡片容器 */
 .content-card {
-  border-radius: 12px;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
-  border: none;
+  background: var(--canvas-bg-primary);
+  border: 1px solid var(--canvas-border-light);
+  border-radius: 20px;
+  box-shadow: var(--canvas-shadow-sm);
+  overflow: hidden;
+  transition: all 0.3s ease;
+}
+
+.content-card:hover {
+  box-shadow: var(--canvas-shadow-lg);
+  border-color: var(--canvas-primary-light);
+}
+
+.content-card :deep(.el-card__header) {
+  background: var(--canvas-bg-secondary);
+  border-bottom: 1px solid var(--canvas-border-light);
+  padding: 24px 28px;
 }
 
 .card-header {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  font-weight: 600;
-  color: #1f2937;
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--canvas-text-primary);
 }
 
+.content-card :deep(.el-card__body) {
+  padding: 0;
+}
+
+/* Canvas风格表格 */
 .flat-table {
-  border-radius: 8px;
   overflow: hidden;
 }
 
 .flat-table :deep(.el-table__header) {
-  background: #f8fafc;
+  background: var(--canvas-bg-secondary);
+  border-bottom: 2px solid var(--canvas-border-light);
 }
 
 .flat-table :deep(.el-table__header th) {
-  background: #f8fafc;
-  border-bottom: 1px solid #e5e7eb;
-  color: #374151;
+  background: var(--canvas-bg-secondary);
+  border-bottom: none;
+  color: var(--canvas-text-primary);
   font-weight: 600;
   font-size: 14px;
-  padding: 16px 12px;
+  padding: 20px 16px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
 }
 
 .flat-table :deep(.el-table__body tr) {
-  transition: all 0.3s ease;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  border-bottom: 1px solid var(--canvas-border-subtle);
 }
 
 .flat-table :deep(.el-table__body tr:hover) {
-  background: #f8fafc;
-  transform: translateY(-1px);
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+  background: var(--canvas-bg-secondary);
+  transform: translateX(2px);
+  box-shadow: var(--canvas-shadow-sm);
+}
+
+.flat-table :deep(.el-table__body tr:last-child) {
+  border-bottom: none;
 }
 
 .flat-table :deep(.el-table__body td) {
-  padding: 16px 12px;
-  border-bottom: 1px solid #f3f4f6;
-  font-size: 14px;
-  color: #1f2937;
+  padding: 20px 16px;
+  border-bottom: none;
+  font-size: 15px;
+  color: var(--canvas-text-primary);
+  vertical-align: middle;
 }
 
 .flat-table
   :deep(.el-table--striped .el-table__body tr.el-table__row--striped td) {
-  background: #fafbfc;
+  background: var(--canvas-bg-subtle);
 }
 
+.flat-table :deep(.el-table--striped .el-table__body tr.el-table__row--striped:hover td) {
+  background: var(--canvas-bg-secondary);
+}
+
+/* 协议标签样式 */
 .flat-table :deep(.el-tag) {
-  border-radius: 6px;
-  font-weight: 500;
-  padding: 2px 8px;
+  border-radius: 8px;
+  font-weight: 600;
+  padding: 6px 12px;
   font-size: 12px;
+  border: none;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  box-shadow: var(--canvas-shadow-sm);
 }
 
+/* 状态开关样式 */
+.flat-table :deep(.el-switch) {
+  --el-switch-on-color: var(--canvas-success);
+  --el-switch-off-color: var(--canvas-text-secondary);
+}
+
+/* 操作按钮样式 */
+.flat-table :deep(.el-button) {
+  border-radius: 8px;
+  font-weight: 500;
+  padding: 8px 16px;
+  transition: all 0.3s ease;
+  border: 1px solid transparent;
+}
+
+.flat-table :deep(.el-button:hover) {
+  transform: translateY(-1px);
+  box-shadow: var(--canvas-shadow-sm);
+}
+
+/* 对话框样式 */
+.el-dialog {
+  border-radius: 20px;
+  overflow: hidden;
+}
+
+.el-dialog :deep(.el-dialog__header) {
+  background: var(--canvas-bg-primary);
+  padding: 28px 32px 24px;
+  border-bottom: 1px solid var(--canvas-border-light);
+}
+
+.el-dialog :deep(.el-dialog__title) {
+  color: var(--canvas-text-primary);
+  font-size: 20px;
+  font-weight: 700;
+}
+
+.el-dialog :deep(.el-dialog__body) {
+  padding: 32px;
+  background: var(--canvas-bg-primary);
+}
+
+.el-dialog :deep(.el-dialog__footer) {
+  padding: 0 32px 28px;
+  background: var(--canvas-bg-primary);
+}
+
+/* 表单样式 */
+.config-form {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.config-form :deep(.el-form-item) {
+  margin-bottom: 0;
+}
+
+.config-form :deep(.el-form-item__label) {
+  color: var(--canvas-text-primary);
+  font-weight: 600;
+  font-size: 15px;
+}
+
+.config-form :deep(.el-input__wrapper) {
+  border-radius: 12px;
+  border: 1px solid var(--canvas-border-light);
+  background: var(--canvas-bg-secondary);
+  box-shadow: none;
+  transition: all 0.3s ease;
+}
+
+.config-form :deep(.el-input__wrapper:hover) {
+  border-color: var(--canvas-primary-light);
+}
+
+.config-form :deep(.el-input__wrapper.is-focus) {
+  border-color: var(--canvas-primary);
+  box-shadow: 0 0 0 2px var(--canvas-primary-subtle);
+}
+
+.config-form :deep(.el-input__inner) {
+  color: var(--canvas-text-primary);
+  font-size: 15px;
+}
+
+.config-form :deep(.el-input-number) {
+  width: 100%;
+}
+
+.config-form :deep(.el-input-number__decrease),
+.config-form :deep(.el-input-number__increase) {
+  border-radius: 12px;
+  background: var(--canvas-bg-secondary);
+  border: 1px solid var(--canvas-border-light);
+}
+
+.config-form :deep(.el-select) {
+  width: 100%;
+}
+
+.config-form :deep(.el-select .el-input__wrapper) {
+  padding-right: 40px;
+}
+
+.config-form :deep(.el-switch) {
+  --el-switch-on-color: var(--canvas-primary);
+  --el-switch-off-color: var(--canvas-text-secondary);
+}
+
+/* 对话框底部按钮 */
 .dialog-footer {
-  text-align: right;
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+  padding-top: 24px;
+  border-top: 1px solid var(--canvas-border-light);
+}
+
+.dialog-footer :deep(.el-button) {
+  padding: 12px 24px;
+  border-radius: 12px;
+  font-weight: 600;
+  font-size: 14px;
+  transition: all 0.3s ease;
+}
+
+.dialog-footer :deep(.el-button--primary) {
+  background: var(--canvas-primary);
+  border-color: var(--canvas-primary);
+}
+
+.dialog-footer :deep(.el-button--primary:hover) {
+  background: var(--canvas-primary-dark);
+  border-color: var(--canvas-primary-dark);
+  transform: translateY(-1px);
+  box-shadow: var(--canvas-shadow-md);
+}
+
+.dialog-footer :deep(.el-button:not(.el-button--primary)) {
+  background: var(--canvas-bg-secondary);
+  border-color: var(--canvas-border-light);
+  color: var(--canvas-text-secondary);
+}
+
+.dialog-footer :deep(.el-button:not(.el-button--primary):hover) {
+  background: var(--canvas-bg-primary);
+  color: var(--canvas-text-primary);
+  border-color: var(--canvas-primary-light);
+}
+
+/* 添加按钮样式 */
+.el-button {
+  border-radius: 12px;
+  padding: 12px 20px;
+  font-weight: 600;
+  transition: all 0.3s ease;
+  border: 1px solid transparent;
+}
+
+.el-button:hover {
+  transform: translateY(-1px);
+  box-shadow: var(--canvas-shadow-md);
+}
+
+.el-button--primary {
+  background: var(--canvas-primary);
+  border-color: var(--canvas-primary);
+}
+
+.el-button--primary:hover {
+  background: var(--canvas-primary-dark);
+  border-color: var(--canvas-primary-dark);
+}
+
+/* 动画效果 */
+@keyframes slideInRight {
+  from {
+    opacity: 0;
+    transform: translateX(30px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+.flat-table :deep(.el-table__body tr) {
+  animation: slideInRight 0.5s ease forwards;
 }
 
 /* 响应式设计 */
@@ -575,10 +817,51 @@ onUnmounted(() => {
     padding: 0 16px;
   }
 
+  .page-header h2 {
+    font-size: 24px;
+  }
+
   .card-header {
     flex-direction: column;
     align-items: flex-start;
-    gap: 12px;
+    gap: 16px;
+  }
+
+  .el-dialog {
+    margin: 20px;
+    width: calc(100% - 40px) !important;
+  }
+
+  .el-dialog :deep(.el-dialog__body) {
+    padding: 24px;
+  }
+
+  .config-form :deep(.el-form-item__label) {
+    font-size: 14px;
+  }
+
+  .flat-table :deep(.el-table__header th),
+  .flat-table :deep(.el-table__body td) {
+    padding: 16px 12px;
+    font-size: 14px;
+  }
+}
+
+/* 高对比度支持 */
+@media (prefers-contrast: high) {
+  .content-card {
+    border-width: 2px;
+  }
+
+  .config-form :deep(.el-input__wrapper) {
+    border-width: 2px;
+  }
+}
+
+/* 暗色主题适配 */
+@media (prefers-color-scheme: dark) {
+  .flat-table :deep(.el-table__body tr:hover) {
+    background: var(--canvas-bg-primary);
   }
 }
 </style>

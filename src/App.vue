@@ -1,7 +1,7 @@
 <template>
   <div id="app">
     <!-- 条件渲染：当不是登录页面时显示侧边栏和顶部导航 -->
-    <div v-if="route.path !== '/login'">
+    <div v-if="route.path !== '/login'" class="canvas-app">
       <el-container style="height: calc(100vh - 16px)">
         <!-- 左侧边栏 -->
         <el-aside width="240px" class="sidebar">
@@ -57,8 +57,8 @@
         
         <!-- 主内容区 -->
         <el-container>
-          <el-header class="main-header" data-tauri-drag-region @mousedown="handleDragStart">
-            <div class="header-left">
+          <el-header class="main-header" data-tauri-drag-region>
+            <div class="header-left" @mousedown="handleDragStart">
               <h1>{{ pageTitle }}</h1>
             </div>
             <div class="header-right no-drag">
@@ -90,6 +90,119 @@
     <router-view v-else />
   </div>
 </template>
+
+<style scoped>
+/* Canvas应用容器 */
+.canvas-app {
+  background: var(--canvas-bg-secondary);
+  min-height: calc(100vh - 16px);
+}
+
+/* 侧边栏专用样式 */
+.sidebar {
+  background: linear-gradient(180deg, var(--canvas-bg-sidebar) 0%, #111827 100%) !important;
+  border-right: 1px solid var(--canvas-border-medium);
+  box-shadow: 2px 0 10px rgba(0, 0, 0, 0.1);
+}
+
+.logo {
+  padding: 24px 20px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  margin-bottom: 8px;
+}
+
+.logo h2 {
+  color: var(--canvas-text-inverse);
+  font-weight: 700;
+  font-size: 28px;
+  margin: 0 0 4px;
+  letter-spacing: -0.025em;
+}
+
+.logo p {
+  color: var(--canvas-gray-400);
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.15em;
+  margin: 0;
+}
+
+/* 菜单样式优化 */
+.sidebar-menu {
+  background: transparent !important;
+  border: none !important;
+  padding: 0 8px;
+}
+
+.sidebar-menu-footer {
+  background: transparent !important;
+  border: none !important;
+  padding: 0 8px;
+}
+
+/* 主内容区样式 */
+.main-content {
+  background: var(--canvas-bg-secondary);
+  padding: 24px;
+  overflow-y: auto;
+}
+
+.main-header {
+  background: rgba(255, 255, 255, 0.95) !important;
+  backdrop-filter: blur(20px);
+  border-bottom: 1px solid var(--canvas-border-light);
+  padding: 0 24px;
+  height: 64px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.header-left h1 {
+  color: var(--canvas-text-primary);
+  font-weight: 600;
+  font-size: 20px;
+  margin: 0;
+}
+
+.header-right .window-controls {
+  display: flex;
+  gap: 4px;
+}
+
+.wc-btn {
+  width: 40px !important;
+  height: 40px !important;
+  border-radius: 8px !important;
+  background: transparent !important;
+  border: none !important;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.2s ease !important;
+  font-size: 16px;
+}
+
+.wc-btn:hover {
+  background-color: var(--canvas-gray-100) !important;
+  transform: scale(1.05);
+}
+
+.wc-btn.close:hover {
+  background-color: var(--canvas-error) !important;
+  color: white !important;
+}
+
+/* 侧边栏底部 */
+.sidebar-footer {
+  position: absolute;
+  bottom: 16px;
+  left: 0;
+  right: 0;
+  padding: 0 8px;
+}
+</style>
 
 <script setup lang="ts">
 import { ref, computed, onMounted } from 'vue'
@@ -195,8 +308,10 @@ const pageTitle = computed(() => {
 const win = getCurrentWindow()
 const minimize = () => { win.minimize() }
 const toggleMaximize = async () => {
-  if (await win.isMaximized()) await win.unmaximize()
-  else await win.maximize()
+  if (await win.isMaximized()) 
+    await win.unmaximize()
+  else 
+    await win.maximize()
 }
 const closeWindow = () => { win.close() }
 </script>

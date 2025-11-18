@@ -9,6 +9,7 @@ use std::{fs, path::Path};
 use std::sync::atomic::{AtomicU32, Ordering};
 use std::sync::Arc;
 use chrono;
+use rand::Rng;
 
 #[derive(Deserialize, Clone)]
 pub struct SmtpSettings {
@@ -177,7 +178,7 @@ pub async fn send_bulk(
 
     let conc = concurrency.unwrap_or(3) as usize;
     let rate = rate_limit_per_min.unwrap_or(60);
-    let interval_ms = if rate == 0 { 0 } else { (60_000u32 / rate) as u64 };
+    let base_interval_ms = if rate == 0 { 0 } else { (60_000u32 / rate) as u64 };
     let semaphore = std::sync::Arc::new(tokio::sync::Semaphore::new(conc));
     
     // 原子计数器用于准确统计
@@ -207,6 +208,7 @@ pub async fn send_bulk(
         let app = app.clone();
         let base_dir = base_dir.clone();
         let settings_cloned = settings.clone();
+        let base_interval_ms = base_interval_ms;
         
         let sent_count_clone = sent_count.clone();
         let failed_count_clone = failed_count.clone();
@@ -225,6 +227,31 @@ pub async fn send_bulk(
             
             let res = build_message(&item, &settings_cloned, base_dir.as_deref())
                 .and_then(|msg| transport.send(&msg).map_err(|e| e.to_string()));
+            
+            // 如果配置了时间限制，则在发送后添加动态抖动间隔
+            if base_interval_ms > 0 { 
+                // 添加动态抖动时间间隔，防止被误认为攻击
+                let jitter = {
+                    // 为每个任务创建独立的随机数生成器
+                    let mut rng = rand::thread_rng();
+                    // 抖动范围为基础时间间隔的±30%，最小为100ms
+                    let jitter_range = (base_interval_ms as f64 * 0.3) as u64;
+                    if jitter_range > 0 {
+                        rng.gen_range(0..=jitter_range)
+                    } else {
+                        0
+                    }
+                };
+                
+                let total_interval = if base_interval_ms + jitter < 100 {
+                    // 确保最小间隔为100ms
+                    100
+                } else {
+                    base_interval_ms + jitter
+                };
+                
+                tokio::time::sleep(std::time::Duration::from_millis(total_interval)).await; 
+            }
             
             let (status, error_msg) = match &res {
                 Ok(_) => ("sent", None),
@@ -277,8 +304,9 @@ pub async fn send_bulk(
         
         handles.push(handle);
         
-        if interval_ms > 0 { 
-            tokio::time::sleep(std::time::Duration::from_millis(interval_ms)).await; 
+        // 在循环中添加小延迟，避免过快地创建过多任务
+        if base_interval_ms == 0 {
+            tokio::time::sleep(std::time::Duration::from_millis(10)).await;
         }
     }
 

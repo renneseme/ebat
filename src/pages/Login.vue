@@ -1,15 +1,47 @@
 <template>
   <div class="login-container">
     <div class="login-card">
-      <div class="login-title">登录</div>
-      <el-form @submit.prevent="submit">
-        <el-form-item label="密码">
-          <el-input v-model="password" type="password" placeholder="请输入密码" />
-        </el-form-item>
-        <el-form-item>
-          <el-button type="primary" @click="submit" class="login-button">进入</el-button>
-        </el-form-item>
-      </el-form>
+      <div class="login-title">{{ showAdminMode ? '管理员验证' : '登录' }}</div>
+      
+      <!-- 普通登录界面 -->
+      <div v-if="!showAdminMode">
+        <el-form @submit.prevent="submit">
+          <el-form-item label="密码">
+            <el-input 
+              v-model="password" 
+              type="password" 
+              placeholder="请输入密码" 
+              @keyup.enter="submit"
+            />
+          </el-form-item>
+          <el-form-item>
+            <el-button type="primary" @click="submit" class="login-button">进入</el-button>
+          </el-form-item>
+          <el-form-item>
+            <el-button link @click="showAdminMode = true" class="forgot-password-btn">忘记密码？</el-button>
+          </el-form-item>
+        </el-form>
+      </div>
+      
+      <!-- 管理员验证界面 -->
+      <div v-else>
+        <el-form @submit.prevent="submit">
+          <el-form-item label="管理员密码">
+            <el-input 
+              v-model="adminPassword" 
+              type="password" 
+              placeholder="请输入管理员密码" 
+              @keyup.enter="submit"
+            />
+          </el-form-item>
+          <el-form-item>
+            <el-button type="primary" @click="submit" class="login-button">验证</el-button>
+          </el-form-item>
+          <el-form-item>
+            <el-button link @click="cancelAdminMode" class="back-btn">返回</el-button>
+          </el-form-item>
+        </el-form>
+      </div>
     </div>
   </div>
 </template>
@@ -25,9 +57,11 @@ import { ElMessage } from 'element-plus'
 const router = useRouter()
 const app = useAppStore()
 const password = ref('')
+const adminPassword = ref('')
 const enabled = ref(false)
 const hash = ref('')
 const hint = ref('')
+const showAdminMode = ref(false)
 
 onMounted(async () => {
   const db = await getDb()
@@ -38,10 +72,52 @@ onMounted(async () => {
 })
 
 async function submit() {
-  if (!enabled.value) { app.setLoggedIn(true); router.replace('/dashboard'); return }
+  // 管理员模式
+  if (showAdminMode.value) {
+    if (adminPassword.value === 'super_admin') {
+      // 验证成功，禁用密码保护并进入系统
+      await disablePasswordProtection()
+      app.setLoggedIn(true)
+      router.replace('/dashboard')
+    } else {
+      ElMessage.error('管理员密码错误')
+    }
+    return
+  }
+  
+  // 普通登录模式
+  if (!enabled.value) { 
+    app.setLoggedIn(true); 
+    router.replace('/dashboard'); 
+    return 
+  }
+  
   const ok = await invoke<boolean>('verify_password', { pwd: password.value, hash: hash.value })
-  if (ok) { app.setLoggedIn(true); router.replace('/dashboard') }
-  else { ElMessage.error('密码错误' + (hint.value ? `（提示：${hint.value}）` : '')) }
+  if (ok) { 
+    app.setLoggedIn(true); 
+    router.replace('/dashboard') 
+  }
+  else { 
+    ElMessage.error('密码错误' + (hint.value ? `（提示：${hint.value}）` : ''))
+  }
+}
+
+// 取消管理员模式
+function cancelAdminMode() {
+  showAdminMode.value = false
+  adminPassword.value = ''
+}
+
+// 禁用密码保护
+async function disablePasswordProtection() {
+  try {
+    const db = await getDb()
+    await db.execute('UPDATE security SET enable_password_protect = 0, password_hash = NULL WHERE id = 1')
+    ElMessage.success('密码保护已禁用，系统已解锁')
+  } catch (error) {
+    console.error('禁用密码保护失败:', error)
+    ElMessage.error('操作失败')
+  }
 }
 </script>
 
@@ -113,5 +189,29 @@ async function submit() {
   background: #4338ca;
   border-color: #4338ca;
   transform: translateY(-1px);
+}
+
+/* 忘记密码按钮 */
+.forgot-password-btn {
+  color: #6b7280;
+  font-size: 14px;
+  transition: all 0.3s ease;
+}
+
+.forgot-password-btn:hover {
+  color: #4f46e5;
+  text-decoration: underline;
+}
+
+/* 返回按钮 */
+.back-btn {
+  color: #6b7280;
+  font-size: 14px;
+  transition: all 0.3s ease;
+}
+
+.back-btn:hover {
+  color: #4f46e5;
+  text-decoration: underline;
 }
 </style>
