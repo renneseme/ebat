@@ -3,7 +3,7 @@
     "devUrl": "http://localhost:5173",
     "frontendDist": "../dist"
   },
-  "productName": "邮件批量发送工具",
+  "productName": "EBat",
   "mainBinaryName": "ebat",
   "identifier": "com.ebat.app",
   "plugins": {
@@ -12,6 +12,17 @@
     }
   },
   "app": {
-    "windows": [{"title": "邮件批量发送工具", "width": 1600, "height": 900, "decorations": false}]
+    "windows": [{"title": "EBat", "width": 1600, "height": 900, "decorations": false}]
+  },
+  "bundle": {
+    "active": true,
+    "targets": "all",
+    "icon": [
+      "icons/32x32.png",
+      "icons/128x128.png",
+      "icons/128x128@2x.png",
+      "icons/icon.icns",
+      "icons/icon.ico"
+    ]
   }
 }
