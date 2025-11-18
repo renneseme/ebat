@@ -227,7 +227,7 @@ onUnmounted(() => {
 /* Canvas风格Dashboard样式 */
 .dashboard {
   max-width: 1200px;
-  margin: 0 auto;
+  margin: 60px auto;
   padding: 0;
 }
 

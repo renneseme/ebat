@@ -8,17 +8,21 @@
     <el-card class="content-card">
       <template #header>
         <div class="card-header">
-          <span>邮箱配置列表</span>
-          <el-button @click="showAddDialog = true" type="primary">
-            <el-icon><Plus /></el-icon>
-            添加配置
-          </el-button>
+          <div class="filter-section">
+            <span>邮箱配置列表</span>
+          </div>
+          <div class="action-section">
+            <el-button @click="showAddDialog = true" type="primary">
+              <el-icon><Plus /></el-icon>
+              添加配置
+            </el-button>
+          </div>
         </div>
       </template>
 
-      <el-table
+      <el-table 
         :data="configs"
-        style="width: 100%"
+        height="500"
         class="flat-table"
         stripe
         v-loading="loading"
@@ -479,336 +483,96 @@ onUnmounted(() => {
 </script>
 
 <style scoped>
-/* Canvas风格配置页面样式 */
 .config-page {
-  max-width: 1400px;
+  max-width: 1500px;
   margin: 0 auto;
-  padding: 0;
 }
 
-/* Canvas风格页面头部 */
 .page-header {
-  margin-bottom: 32px;
-  position: relative;
-  padding-left: 16px;
-}
-
-.page-header::before {
-  content: '';
-  position: absolute;
-  left: 0;
-  top: 0;
-  bottom: 0;
-  width: 4px;
-  background: linear-gradient(135deg, var(--canvas-primary) 0%, var(--canvas-primary-light) 100%);
-  border-radius: 2px;
+  margin-bottom: 24px;
 }
 
 .page-header h2 {
-  font-size: 32px;
-  font-weight: 800;
-  color: var(--canvas-text-primary);
-  margin: 0 0 12px;
-  letter-spacing: -0.025em;
-  line-height: 1.2;
+  margin: 0 0 8px 0;
+  font-size: 24px;
+  font-weight: 600;
+  color: #1f2937;
 }
 
 .page-header p {
-  color: var(--canvas-text-secondary);
-  font-size: 16px;
   margin: 0;
-  font-weight: 500;
+  color: #6b7280;
+  font-size: 14px;
 }
 
-/* Canvas风格卡片容器 */
 .content-card {
-  background: var(--canvas-bg-primary);
-  border: 1px solid var(--canvas-border-light);
-  border-radius: 20px;
-  box-shadow: var(--canvas-shadow-sm);
-  overflow: hidden;
-  transition: all 0.3s ease;
-}
-
-.content-card:hover {
-  box-shadow: var(--canvas-shadow-lg);
-  border-color: var(--canvas-primary-light);
-}
-
-.content-card :deep(.el-card__header) {
-  background: var(--canvas-bg-secondary);
-  border-bottom: 1px solid var(--canvas-border-light);
-  padding: 24px 28px;
+  border-radius: 12px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+  border: none;
 }
 
 .card-header {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  font-size: 18px;
-  font-weight: 700;
-  color: var(--canvas-text-primary);
+  flex-wrap: wrap;
+  gap: 16px;
 }
 
-.content-card :deep(.el-card__body) {
-  padding: 0;
+.filter-section {
+  display: flex;
+  align-items: center;
 }
 
-/* Canvas风格表格 */
+.action-section {
+  display: flex;
+  align-items: center;
+}
+
 .flat-table {
+  border-radius: 8px;
   overflow: hidden;
 }
 
 .flat-table :deep(.el-table__header) {
-  background: var(--canvas-bg-secondary);
-  border-bottom: 2px solid var(--canvas-border-light);
+  background: #f8fafc;
 }
 
 .flat-table :deep(.el-table__header th) {
-  background: var(--canvas-bg-secondary);
-  border-bottom: none;
-  color: var(--canvas-text-primary);
+  background: #f8fafc;
+  border-bottom: 1px solid #e5e7eb;
+  color: #374151;
   font-weight: 600;
   font-size: 14px;
-  padding: 20px 16px;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
+  padding: 16px 12px;
 }
 
 .flat-table :deep(.el-table__body tr) {
-  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-  border-bottom: 1px solid var(--canvas-border-subtle);
+  transition: all 0.3s ease;
 }
 
 .flat-table :deep(.el-table__body tr:hover) {
-  background: var(--canvas-bg-secondary);
-  transform: translateX(2px);
-  box-shadow: var(--canvas-shadow-sm);
-}
-
-.flat-table :deep(.el-table__body tr:last-child) {
-  border-bottom: none;
+  background: #f8fafc;
+  transform: translateY(-1px);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
 }
 
 .flat-table :deep(.el-table__body td) {
-  padding: 20px 16px;
-  border-bottom: none;
-  font-size: 15px;
-  color: var(--canvas-text-primary);
-  vertical-align: middle;
-}
-
-.flat-table
-  :deep(.el-table--striped .el-table__body tr.el-table__row--striped td) {
-  background: var(--canvas-bg-subtle);
-}
-
-.flat-table :deep(.el-table--striped .el-table__body tr.el-table__row--striped:hover td) {
-  background: var(--canvas-bg-secondary);
-}
-
-/* 协议标签样式 */
-.flat-table :deep(.el-tag) {
-  border-radius: 8px;
-  font-weight: 600;
-  padding: 6px 12px;
-  font-size: 12px;
-  border: none;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
-  box-shadow: var(--canvas-shadow-sm);
-}
-
-/* 状态开关样式 */
-.flat-table :deep(.el-switch) {
-  --el-switch-on-color: var(--canvas-success);
-  --el-switch-off-color: var(--canvas-text-secondary);
-}
-
-/* 操作按钮样式 */
-.flat-table :deep(.el-button) {
-  border-radius: 8px;
-  font-weight: 500;
-  padding: 8px 16px;
-  transition: all 0.3s ease;
-  border: 1px solid transparent;
-}
-
-.flat-table :deep(.el-button:hover) {
-  transform: translateY(-1px);
-  box-shadow: var(--canvas-shadow-sm);
-}
-
-/* 对话框样式 */
-.el-dialog {
-  border-radius: 20px;
-  overflow: hidden;
-}
-
-.el-dialog :deep(.el-dialog__header) {
-  background: var(--canvas-bg-primary);
-  padding: 28px 32px 24px;
-  border-bottom: 1px solid var(--canvas-border-light);
-}
-
-.el-dialog :deep(.el-dialog__title) {
-  color: var(--canvas-text-primary);
-  font-size: 20px;
-  font-weight: 700;
-}
-
-.el-dialog :deep(.el-dialog__body) {
-  padding: 32px;
-  background: var(--canvas-bg-primary);
-}
-
-.el-dialog :deep(.el-dialog__footer) {
-  padding: 0 32px 28px;
-  background: var(--canvas-bg-primary);
-}
-
-/* 表单样式 */
-.config-form {
-  display: flex;
-  flex-direction: column;
-  gap: 24px;
-}
-
-.config-form :deep(.el-form-item) {
-  margin-bottom: 0;
-}
-
-.config-form :deep(.el-form-item__label) {
-  color: var(--canvas-text-primary);
-  font-weight: 600;
-  font-size: 15px;
-}
-
-.config-form :deep(.el-input__wrapper) {
-  border-radius: 12px;
-  border: 1px solid var(--canvas-border-light);
-  background: var(--canvas-bg-secondary);
-  box-shadow: none;
-  transition: all 0.3s ease;
-}
-
-.config-form :deep(.el-input__wrapper:hover) {
-  border-color: var(--canvas-primary-light);
-}
-
-.config-form :deep(.el-input__wrapper.is-focus) {
-  border-color: var(--canvas-primary);
-  box-shadow: 0 0 0 2px var(--canvas-primary-subtle);
-}
-
-.config-form :deep(.el-input__inner) {
-  color: var(--canvas-text-primary);
-  font-size: 15px;
-}
-
-.config-form :deep(.el-input-number) {
-  width: 100%;
-}
-
-.config-form :deep(.el-input-number__decrease),
-.config-form :deep(.el-input-number__increase) {
-  border-radius: 12px;
-  background: var(--canvas-bg-secondary);
-  border: 1px solid var(--canvas-border-light);
-}
-
-.config-form :deep(.el-select) {
-  width: 100%;
-}
-
-.config-form :deep(.el-select .el-input__wrapper) {
-  padding-right: 40px;
-}
-
-.config-form :deep(.el-switch) {
-  --el-switch-on-color: var(--canvas-primary);
-  --el-switch-off-color: var(--canvas-text-secondary);
-}
-
-/* 对话框底部按钮 */
-.dialog-footer {
-  display: flex;
-  justify-content: flex-end;
-  gap: 12px;
-  padding-top: 24px;
-  border-top: 1px solid var(--canvas-border-light);
-}
-
-.dialog-footer :deep(.el-button) {
-  padding: 12px 24px;
-  border-radius: 12px;
-  font-weight: 600;
+  padding: 16px 12px;
+  border-bottom: 1px solid #f3f4f6;
   font-size: 14px;
-  transition: all 0.3s ease;
+  color: #1f2937;
 }
 
-.dialog-footer :deep(.el-button--primary) {
-  background: var(--canvas-primary);
-  border-color: var(--canvas-primary);
+.flat-table :deep(.el-table--striped .el-table__body tr.el-table__row--striped td) {
+  background: #fafbfc;
 }
 
-.dialog-footer :deep(.el-button--primary:hover) {
-  background: var(--canvas-primary-dark);
-  border-color: var(--canvas-primary-dark);
-  transform: translateY(-1px);
-  box-shadow: var(--canvas-shadow-md);
-}
-
-.dialog-footer :deep(.el-button:not(.el-button--primary)) {
-  background: var(--canvas-bg-secondary);
-  border-color: var(--canvas-border-light);
-  color: var(--canvas-text-secondary);
-}
-
-.dialog-footer :deep(.el-button:not(.el-button--primary):hover) {
-  background: var(--canvas-bg-primary);
-  color: var(--canvas-text-primary);
-  border-color: var(--canvas-primary-light);
-}
-
-/* 添加按钮样式 */
-.el-button {
-  border-radius: 12px;
-  padding: 12px 20px;
-  font-weight: 600;
-  transition: all 0.3s ease;
-  border: 1px solid transparent;
-}
-
-.el-button:hover {
-  transform: translateY(-1px);
-  box-shadow: var(--canvas-shadow-md);
-}
-
-.el-button--primary {
-  background: var(--canvas-primary);
-  border-color: var(--canvas-primary);
-}
-
-.el-button--primary:hover {
-  background: var(--canvas-primary-dark);
-  border-color: var(--canvas-primary-dark);
-}
-
-/* 动画效果 */
-@keyframes slideInRight {
-  from {
-    opacity: 0;
-    transform: translateX(30px);
-  }
-  to {
-    opacity: 1;
-    transform: translateX(0);
-  }
-}
-
-.flat-table :deep(.el-table__body tr) {
-  animation: slideInRight 0.5s ease forwards;
+.flat-table :deep(.el-tag) {
+  border-radius: 6px;
+  font-weight: 500;
+  padding: 2px 8px;
+  font-size: 12px;
 }
 
 /* 响应式设计 */
@@ -816,52 +580,20 @@ onUnmounted(() => {
   .config-page {
     padding: 0 16px;
   }
-
-  .page-header h2 {
-    font-size: 24px;
-  }
-
+  
   .card-header {
     flex-direction: column;
     align-items: flex-start;
-    gap: 16px;
   }
-
-  .el-dialog {
-    margin: 20px;
-    width: calc(100% - 40px) !important;
+  
+  .filter-section {
+    width: 100%;
+    justify-content: flex-start;
   }
-
-  .el-dialog :deep(.el-dialog__body) {
-    padding: 24px;
-  }
-
-  .config-form :deep(.el-form-item__label) {
-    font-size: 14px;
-  }
-
-  .flat-table :deep(.el-table__header th),
-  .flat-table :deep(.el-table__body td) {
-    padding: 16px 12px;
-    font-size: 14px;
-  }
-}
-
-/* 高对比度支持 */
-@media (prefers-contrast: high) {
-  .content-card {
-    border-width: 2px;
-  }
-
-  .config-form :deep(.el-input__wrapper) {
-    border-width: 2px;
-  }
-}
-
-/* 暗色主题适配 */
-@media (prefers-color-scheme: dark) {
-  .flat-table :deep(.el-table__body tr:hover) {
-    background: var(--canvas-bg-primary);
+  
+  .action-section {
+    width: 100%;
+    justify-content: flex-start;
   }
 }
 </style>

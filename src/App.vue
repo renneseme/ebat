@@ -59,7 +59,7 @@
         <el-container>
           <el-header class="main-header" data-tauri-drag-region>
             <div class="header-left" @mousedown="handleDragStart">
-              <h1>{{ pageTitle }}</h1>
+              <!-- <h1>{{ pageTitle }}</h1> -->
             </div>
             <div class="header-right no-drag">
               <div class="window-controls">
@@ -144,16 +144,15 @@
 /* 主内容区样式 */
 .main-content {
   background: var(--canvas-bg-secondary);
-  padding: 24px;
+  padding: 0px 24px;
   overflow-y: auto;
 }
 
 .main-header {
-  background: rgba(255, 255, 255, 0.95) !important;
-  backdrop-filter: blur(20px);
-  border-bottom: 1px solid var(--canvas-border-light);
+  background: var(--canvas-bg-secondary) !important;
+  border-bottom: none !important;
   padding: 0 24px;
-  height: 64px;
+  height: 32px;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -416,13 +415,13 @@ html, body, #app {
 
 /* 主内容区 */
 .main-header {
-  background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%);
-  border-bottom: 1px solid #e2e8f0;
+  background: #f8fafc;
+  border-bottom: none;
   display: flex;
   align-items: center;
   justify-content: space-between;
   padding: 0 24px;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+  height: 32px;
 }
 
 .header-left h1 {

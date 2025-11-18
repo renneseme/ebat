@@ -1,5 +1,10 @@
 <template>
   <div class="import-page">
+    <div class="page-header">
+      <h2>导入邮件</h2>
+      <p>批量导入邮件数据并进行发送</p>
+    </div>
+
     <el-card class="content-card">
       <template #header>
         <div class="card-header">
@@ -174,6 +179,23 @@ onMounted(async () => {
 .import-page {
   max-width: 1500px;
   margin: 0 auto;
+}
+
+.page-header {
+  margin-bottom: 24px;
+}
+
+.page-header h2 {
+  margin: 0 0 8px 0;
+  font-size: 24px;
+  font-weight: 600;
+  color: #1f2937;
+}
+
+.page-header p {
+  margin: 0;
+  color: #6b7280;
+  font-size: 14px;
 }
 
 .content-card {
