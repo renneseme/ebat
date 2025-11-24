@@ -11,7 +11,7 @@
 
 本项目是在近期Trae Solo上线后，尝试将原项目进行重构的成果，之前了解过Tauri框架，打包体积小，Electron框架打包出来的应用体积较大，而且本项目功能相对简单，使用Electron打包完成后得到100M+大小，个人感觉没有必要，所以尝试Tauri框架并重构。原项目是为了解决女朋友工作中每月需要批量发送数百封带附件邮件的痛点而开发的。在没有Rust语言基础的情况下，借助Trae Solo的强大功能，仅耗费2天时间就完成了从Electron+Java架构到Tauri+Rust架构的重构。
 
-原项目说明可查看：[原项目说明.md](.trae/documents/原项目说明.md)
+原项目说明可查看：[原项目说明.md](https://gitee.com/renneseme/ebat/blob/master/README.md)
 
 特别感谢Trae团队提供的强大工具和支持，使这一跨语言、跨框架的重构成为可能！
 
