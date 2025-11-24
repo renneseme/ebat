@@ -1,7 +1,7 @@
 <template>
   <div class="dashboard">
     <!-- 问候语和时间 -->
-    <div class="greeting-section">
+    <div class="header-section">
       <div class="greeting-content">
         <h1>{{ greeting }}</h1>
         <p class="date-time">{{ currentDateTime }}</p>
@@ -21,101 +21,96 @@
     <!-- 统计卡片 -->
     <div class="stats-grid">
       <div class="stat-card">
-        <div class="stat-icon">
-          <el-icon color="#409EFF"><MessageBox /></el-icon>
+        <div class="stat-icon primary">
+          <el-icon><MessageBox /></el-icon>
         </div>
         <div class="stat-content">
-          <div class="stat-number">{{ stats.totalEmails }}</div>
           <div class="stat-label">总邮件数</div>
+          <div class="stat-number">{{ stats.totalEmails }}</div>
         </div>
       </div>
 
       <div class="stat-card">
-        <div class="stat-icon">
-          <el-icon color="#67C23A"><Check /></el-icon>
+        <div class="stat-icon success">
+          <el-icon><Check /></el-icon>
         </div>
         <div class="stat-content">
-          <div class="stat-number">{{ stats.sentEmails }}</div>
           <div class="stat-label">已发送</div>
+          <div class="stat-number">{{ stats.sentEmails }}</div>
         </div>
       </div>
 
       <div class="stat-card">
-        <div class="stat-icon">
-          <el-icon color="#E6A23C"><Clock /></el-icon>
+        <div class="stat-icon warning">
+          <el-icon><Clock /></el-icon>
         </div>
         <div class="stat-content">
-          <div class="stat-number">{{ stats.pendingEmails }}</div>
           <div class="stat-label">待发送</div>
+          <div class="stat-number">{{ stats.pendingEmails }}</div>
         </div>
       </div>
 
       <div class="stat-card">
-        <div class="stat-icon">
-          <el-icon color="#F56C6C"><Warning /></el-icon>
+        <div class="stat-icon error">
+          <el-icon><Warning /></el-icon>
         </div>
         <div class="stat-content">
-          <div class="stat-number">{{ stats.failedEmails }}</div>
           <div class="stat-label">失败邮件</div>
+          <div class="stat-number">{{ stats.failedEmails }}</div>
         </div>
       </div>
     </div>
 
     <!-- 快捷入口 -->
-    <div class="quick-entrance">
+    <div class="section-title">
       <h2>快捷入口</h2>
-      <div class="entrance-grid">
-        <div class="entrance-card" @click="$router.push('/config')">
-          <div class="entrance-icon">
-            <el-icon><MessageBox /></el-icon>
-          </div>
+    </div>
+    
+    <div class="entrance-grid">
+      <div class="entrance-card" @click="$router.push('/config')">
+        <div class="entrance-icon">
+          <el-icon><MessageBox /></el-icon>
+        </div>
+        <div class="entrance-content">
           <h3>邮箱配置</h3>
           <p>管理您的邮箱发送配置</p>
         </div>
+        <el-icon class="arrow-icon"><ArrowRight /></el-icon>
+      </div>
 
-        <div class="entrance-card" @click="$router.push('/import')">
-          <div class="entrance-icon">
-            <el-icon><Upload /></el-icon>
-          </div>
+      <div class="entrance-card" @click="$router.push('/import')">
+        <div class="entrance-icon">
+          <el-icon><Upload /></el-icon>
+        </div>
+        <div class="entrance-content">
           <h3>导入邮件</h3>
           <p>从Excel文件导入邮件数据</p>
         </div>
+        <el-icon class="arrow-icon"><ArrowRight /></el-icon>
+      </div>
 
-        <div class="entrance-card" @click="$router.push('/queue')">
-          <div class="entrance-icon">
-            <el-icon><List /></el-icon>
-          </div>
+      <div class="entrance-card" @click="$router.push('/queue')">
+        <div class="entrance-icon">
+          <el-icon><List /></el-icon>
+        </div>
+        <div class="entrance-content">
           <h3>发送队列</h3>
           <p>管理邮件发送队列</p>
         </div>
+        <el-icon class="arrow-icon"><ArrowRight /></el-icon>
+      </div>
 
-        <div class="entrance-card" @click="$router.push('/history')">
-          <div class="entrance-icon">
-            <el-icon><Clock /></el-icon>
-          </div>
+      <div class="entrance-card" @click="$router.push('/history')">
+        <div class="entrance-icon">
+          <el-icon><Clock /></el-icon>
+        </div>
+        <div class="entrance-content">
           <h3>历史明细</h3>
           <p>查看发送历史记录</p>
         </div>
+        <el-icon class="arrow-icon"><ArrowRight /></el-icon>
       </div>
     </div>
-
-    <!-- 最近活动 -->
-    <!-- <div class="recent-activity">
-      <h2>最近活动</h2>
-      <div class="activity-list">
-        <div class="activity-item" v-for="activity in recentActivities" :key="activity.id">
-          <div class="activity-icon">
-            <el-icon :color="activity.color">
-              <component :is="activity.icon" />
-            </el-icon>
-          </div>
-          <div class="activity-content">
-            <div class="activity-title">{{ activity.title }}</div>
-            <div class="activity-time">{{ activity.time }}</div>
-          </div>
-        </div>
-      </div>
-    </div> -->
   </div>
 </template>
 
@@ -129,9 +124,7 @@ import {
   Clock, 
   Check, 
   Warning,
-  Plus,
-  Edit,
-  Delete
+  ArrowRight
 } from '@element-plus/icons-vue'
 
 // 当前时间
@@ -147,31 +140,6 @@ const stats = ref({
   pendingEmails: 0,
   failedEmails: 0
 })
-
-// 最近活动
-const recentActivities = ref([
-  {
-    id: 1,
-    title: '系统启动完成',
-    time: '2分钟前',
-    icon: Check,
-    color: '#67C23A'
-  },
-  {
-    id: 2,
-    title: '新增邮箱配置',
-    time: '5分钟前',
-    icon: Plus,
-    color: '#409EFF'
-  },
-  {
-    id: 3,
-    title: '邮件导入完成',
-    time: '10分钟前',
-    icon: Upload,
-    color: '#E6A23C'
-  }
-])
 
 // 更新时间
 const updateDateTime = () => {
@@ -224,396 +192,213 @@ onUnmounted(() => {
 </script>
 
 <style scoped>
-/* Canvas风格Dashboard样式 */
 .dashboard {
   max-width: 1200px;
-  margin: 60px auto;
-  padding: 0;
+  margin: 0 auto;
+  padding: 10px 0;
 }
 
-/* 问候区域 - Canvas风格渐变 */
-.greeting-section {
-  background: linear-gradient(135deg, var(--canvas-primary) 0%, var(--canvas-primary-light) 100%);
-  border-radius: 24px;
-  padding: 40px;
-  color: var(--canvas-text-inverse);
-  margin-bottom: 32px;
-  box-shadow: var(--canvas-shadow-lg);
+/* 头部区域 */
+.header-section {
   display: flex;
   justify-content: space-between;
-  align-items: center;
-  position: relative;
-  overflow: hidden;
-}
-
-.greeting-section::before {
-  content: '';
-  position: absolute;
-  top: 0;
-  right: 0;
-  width: 200px;
-  height: 200px;
-  background: rgba(255, 255, 255, 0.1);
-  border-radius: 50%;
-  transform: translate(50%, -50%);
-}
-
-.greeting-content {
-  position: relative;
-  z-index: 1;
+  align-items: flex-end;
+  margin-bottom: 40px;
 }
 
 .greeting-content h1 {
   font-size: 32px;
   font-weight: 700;
-  margin: 0 0 12px;
-  letter-spacing: -0.025em;
-  line-height: 1.1;
+  color: var(--canvas-text-primary);
+  margin: 0 0 8px;
+  line-height: 1.2;
 }
 
 .date-time {
-  font-size: 16px;
-  opacity: 0.9;
+  font-size: 14px;
+  color: var(--canvas-text-secondary);
   margin: 0;
-  font-weight: 500;
 }
 
 .quick-actions {
-  position: relative;
-  z-index: 1;
   display: flex;
   gap: 12px;
-}
-
-.quick-actions .el-button {
-  padding: 12px 24px;
-  border-radius: 12px;
-  font-weight: 500;
-  transition: all 0.3s ease;
-}
-
-.quick-actions .el-button--primary {
-  background: rgba(255, 255, 255, 0.2);
-  backdrop-filter: blur(10px);
-  border: 1px solid rgba(255, 255, 255, 0.3);
-  color: white;
-}
-
-.quick-actions .el-button--primary:hover {
-  background: rgba(255, 255, 255, 0.3);
-  transform: translateY(-2px);
-}
-
-.quick-actions .el-button:not(.el-button--primary) {
-  background: transparent;
-  border: 1px solid rgba(255, 255, 255, 0.4);
-  color: white;
-}
-
-.quick-actions .el-button:not(.el-button--primary):hover {
-  background: rgba(255, 255, 255, 0.1);
-  transform: translateY(-2px);
 }
 
 /* 统计网格 */
 .stats-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+  grid-template-columns: repeat(4, 1fr);
   gap: 24px;
-  margin-bottom: 40px;
+  margin-bottom: 48px;
 }
 
-/* Canvas风格统计卡片 */
 .stat-card {
-  background: var(--canvas-bg-primary);
-  border: 1px solid var(--canvas-border-light);
-  border-radius: 16px;
+  background: var(--canvas-bg-surface);
+  border: 1px solid var(--canvas-border);
+  border-radius: var(--radius-lg);
   padding: 24px;
-  box-shadow: var(--canvas-shadow);
-  transition: all 0.3s ease;
-  position: relative;
-  overflow: hidden;
-}
-
-.stat-card::before {
-  content: '';
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  height: 4px;
-  background: var(--canvas-primary);
-  transform: scaleX(0);
-  transition: transform 0.3s ease;
-}
-
-.stat-card:nth-child(2)::before {
-  background: var(--canvas-success);
-}
-
-.stat-card:nth-child(3)::before {
-  background: var(--canvas-warning);
-}
-
-.stat-card:nth-child(4)::before {
-  background: var(--canvas-error);
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  transition: all 0.2s ease;
 }
 
 .stat-card:hover {
-  transform: translateY(-4px);
-  box-shadow: var(--canvas-shadow-lg);
-  border-color: var(--canvas-primary);
-}
-
-.stat-card:hover::before {
-  transform: scaleX(1);
+  transform: translateY(-2px);
+  box-shadow: var(--canvas-shadow);
+  border-color: var(--primary-200);
 }
 
 .stat-icon {
-  width: 56px;
-  height: 56px;
-  border-radius: 16px;
+  width: 48px;
+  height: 48px;
+  border-radius: 12px;
   display: flex;
   align-items: center;
   justify-content: center;
-  background: var(--canvas-bg-secondary);
   font-size: 24px;
-  transition: all 0.3s ease;
 }
 
-.stat-card:hover .stat-icon {
-  transform: scale(1.1);
-  background: var(--canvas-primary);
-  color: white;
+.stat-icon.primary {
+  background-color: var(--primary-50);
+  color: var(--primary-600);
+}
+
+.stat-icon.success {
+  background-color: #ecfdf5;
+  color: var(--canvas-success);
+}
+
+.stat-icon.warning {
+  background-color: #fffbeb;
+  color: var(--canvas-warning);
+}
+
+.stat-icon.error {
+  background-color: #fef2f2;
+  color: var(--canvas-error);
 }
 
 .stat-content {
   flex: 1;
 }
 
-.stat-number {
-  font-size: 36px;
-  font-weight: 800;
-  color: var(--canvas-text-primary);
-  line-height: 1;
-  margin-bottom: 4px;
-  letter-spacing: -0.025em;
-}
-
 .stat-label {
-  font-size: 14px;
+  font-size: 13px;
   color: var(--canvas-text-secondary);
+  margin-bottom: 4px;
   font-weight: 500;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
 }
 
-/* 快捷入口区域 */
-.quick-entrance {
-  margin-top: 40px;
-}
-
-.quick-entrance h2 {
-  color: var(--canvas-text-primary);
+.stat-number {
   font-size: 24px;
   font-weight: 700;
-  margin: 0 0 24px;
-  position: relative;
-  padding-left: 16px;
+  color: var(--canvas-text-primary);
+  line-height: 1;
 }
 
-.quick-entrance h2::before {
-  content: '';
-  position: absolute;
-  left: 0;
-  top: 50%;
-  transform: translateY(-50%);
-  width: 4px;
-  height: 24px;
-  background: var(--canvas-primary);
-  border-radius: 2px;
+/* 快捷入口 */
+.section-title {
+  margin-bottom: 24px;
 }
 
-/* 快捷入口网格 */
+.section-title h2 {
+  font-size: 18px;
+  font-weight: 600;
+  color: var(--canvas-text-primary);
+  margin: 0;
+}
+
 .entrance-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  grid-template-columns: repeat(2, 1fr);
   gap: 24px;
 }
 
-/* Canvas风格入口卡片 */
 .entrance-card {
-  background: var(--canvas-bg-primary);
-  border: 1px solid var(--canvas-border-light);
-  border-radius: 20px;
-  padding: 32px;
-  text-align: center;
+  background: var(--canvas-bg-surface);
+  border: 1px solid var(--canvas-border);
+  border-radius: var(--radius-lg);
+  padding: 20px;
+  display: flex;
+  align-items: center;
+  gap: 20px;
   cursor: pointer;
-  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-  box-shadow: var(--canvas-shadow-sm);
-  position: relative;
-  overflow: hidden;
-}
-
-.entrance-card::before {
-  content: '';
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  background: linear-gradient(135deg, var(--canvas-primary) 0%, var(--canvas-primary-light) 100%);
-  opacity: 0;
-  transition: opacity 0.3s ease;
-  z-index: 0;
+  transition: all 0.2s ease;
 }
 
 .entrance-card:hover {
-  transform: translateY(-6px);
-  box-shadow: var(--canvas-shadow-xl);
   border-color: var(--canvas-primary);
-}
-
-.entrance-card:hover::before {
-  opacity: 0.05;
+  box-shadow: var(--canvas-shadow);
+  transform: translateY(-2px);
 }
 
 .entrance-icon {
-  width: 72px;
-  height: 72px;
-  border-radius: 20px;
-  background: linear-gradient(135deg, var(--canvas-primary) 0%, var(--canvas-primary-light) 100%);
+  width: 56px;
+  height: 56px;
+  border-radius: 16px;
+  background-color: var(--gray-50);
   display: flex;
   align-items: center;
   justify-content: center;
-  margin: 0 auto 20px;
-  color: white;
-  font-size: 28px;
-  transition: all 0.3s ease;
-  position: relative;
-  z-index: 1;
+  font-size: 24px;
+  color: var(--canvas-text-secondary);
+  transition: all 0.2s ease;
 }
 
 .entrance-card:hover .entrance-icon {
-  transform: scale(1.1) rotate(5deg);
-  box-shadow: var(--canvas-shadow-lg);
-}
-
-.entrance-card h3 {
-  color: var(--canvas-text-primary);
-  font-size: 20px;
-  font-weight: 600;
-  margin: 0 0 12px;
-  position: relative;
-  z-index: 1;
-  transition: color 0.3s ease;
-}
-
-.entrance-card:hover h3 {
+  background-color: var(--primary-50);
   color: var(--canvas-primary);
 }
 
-.entrance-card p {
-  color: var(--canvas-text-secondary);
-  font-size: 15px;
-  margin: 0;
-  line-height: 1.6;
-  position: relative;
-  z-index: 1;
-  transition: color 0.3s ease;
+.entrance-content {
+  flex: 1;
 }
 
-.entrance-card:hover p {
+.entrance-content h3 {
+  font-size: 16px;
+  font-weight: 600;
   color: var(--canvas-text-primary);
+  margin: 0 0 4px;
+}
+
+.entrance-content p {
+  font-size: 13px;
+  color: var(--canvas-text-secondary);
+  margin: 0;
+}
+
+.arrow-icon {
+  color: var(--gray-300);
+  transition: all 0.2s ease;
+}
+
+.entrance-card:hover .arrow-icon {
+  color: var(--canvas-primary);
+  transform: translateX(4px);
 }
 
 /* 响应式设计 */
+@media (max-width: 1024px) {
+  .stats-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
 @media (max-width: 768px) {
-  .greeting-section {
+  .header-section {
     flex-direction: column;
-    gap: 24px;
-    text-align: center;
-    padding: 32px 24px;
-  }
-  
-  .greeting-content h1 {
-    font-size: 32px;
-  }
-  
-  .date-time {
-    font-size: 16px;
+    align-items: flex-start;
+    gap: 16px;
   }
   
   .stats-grid {
     grid-template-columns: 1fr;
-    gap: 16px;
   }
   
   .entrance-grid {
     grid-template-columns: 1fr;
-    gap: 16px;
   }
-  
-  .stat-card,
-  .entrance-card {
-    padding: 24px 20px;
-  }
-  
-  .stat-icon {
-    width: 48px;
-    height: 48px;
-    font-size: 20px;
-  }
-  
-  .stat-number {
-    font-size: 28px;
-  }
-  
-  .entrance-icon {
-    width: 64px;
-    height: 64px;
-    font-size: 24px;
-  }
-}
-
-/* 动画效果 */
-@keyframes fadeInUp {
-  from {
-    opacity: 0;
-    transform: translateY(30px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-.stat-card,
-.entrance-card {
-  animation: fadeInUp 0.6s ease forwards;
-}
-
-.stat-card:nth-child(2) {
-  animation-delay: 0.1s;
-}
-
-.stat-card:nth-child(3) {
-  animation-delay: 0.2s;
-}
-
-.stat-card:nth-child(4) {
-  animation-delay: 0.3s;
-}
-
-.entrance-card:nth-child(2) {
-  animation-delay: 0.1s;
-}
-
-.entrance-card:nth-child(3) {
-  animation-delay: 0.2s;
-}
-
-.entrance-card:nth-child(4) {
-  animation-delay: 0.3s;
 }
 </style>

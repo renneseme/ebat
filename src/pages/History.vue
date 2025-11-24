@@ -1,11 +1,13 @@
 <template>
   <div class="history-page">
     <div class="page-header">
-      <h2>历史明细</h2>
-      <p>查看邮件发送历史记录</p>
+      <div class="header-content">
+        <h2>历史明细</h2>
+        <p>查看邮件发送历史记录</p>
+      </div>
     </div>
 
-    <el-card class="content-card">
+    <el-card class="content-card" shadow="never">
       <template #header>
         <div class="card-header">
           <div class="filter-section">
@@ -18,26 +20,25 @@
                 :value="batch.id" 
               />
             </el-select>
-            <el-select v-model="status" placeholder="选择状态" style="width: 160px; margin-left: 12px">
+            <el-select v-model="status" placeholder="选择状态" style="width: 160px">
               <el-option label="全部状态" value="" />
               <el-option label="排队中" value="queued" />
               <el-option label="已发送" value="sent" />
               <el-option label="发送失败" value="failed" />
             </el-select>
-            <el-input-number v-model="pageSize" :min="1" :max="100" :step="5" style="margin-left: 12px; width: 120px" />
-            <span style="margin-left: 8px">条/页</span>
-            <el-button style="margin-left: 12px" @click="load" type="primary">
-              <el-icon><Search /></el-icon>
+            <div class="page-size-wrapper">
+              <el-input-number v-model="pageSize" :min="1" :max="100" :step="5" style="width: 100px" :controls="false" />
+              <span class="page-size-label">条/页</span>
+            </div>
+            <el-button @click="load" type="primary" :icon="Search">
               查询
             </el-button>
           </div>
           <div class="action-section">
-            <el-button @click="retrySelected" :disabled="selectedRows.length === 0" type="warning">
-              <el-icon><Refresh /></el-icon>
+            <el-button @click="retrySelected" :disabled="selectedRows.length === 0" type="warning" :icon="Refresh">
               重发选中项
             </el-button>
-            <el-button type="warning" @click="retryFailed">
-              <el-icon><Refresh /></el-icon>
+            <el-button type="warning" @click="retryFailed" :icon="Refresh">
               重发失败项（最新批次）
             </el-button>
           </div>
@@ -47,31 +48,38 @@
       <el-table 
         :data="rows" 
         height="500"
-        class="flat-table"
-        stripe
+        class="modern-table"
         @selection-change="handleSelectionChange"
       >
         <el-table-column type="selection" width="55" />
         <el-table-column prop="id" label="ID" width="80" />
         <el-table-column prop="batch_id" label="批次" width="90" />
-        <el-table-column prop="recipient" label="收件人" min-width="200" />
+        <el-table-column prop="recipient" label="收件人" min-width="200">
+          <template #default="{ row }">
+            <span class="email-text">{{ row.recipient }}</span>
+          </template>
+        </el-table-column>
         <el-table-column prop="subject" label="标题" min-width="250" show-overflow-tooltip />
         <el-table-column prop="status" label="状态" width="120">
           <template #default="{ row }">
-            <el-tag :type="getStatusType(row.status)" size="small">
+            <el-tag :type="getStatusType(row.status)" size="small" effect="light" round>
               {{ getStatusText(row.status) }}
             </el-tag>
           </template>
         </el-table-column>
-        <el-table-column prop="error_msg" label="错误信息" min-width="200" show-overflow-tooltip />
-        <el-table-column prop="sent_at" label="发送时间" width="180" >
+        <el-table-column prop="error_msg" label="错误信息" min-width="200" show-overflow-tooltip>
           <template #default="{ row }">
-            {{ formatTime(row.sent_at) }}
+            <span class="error-text">{{ row.error_msg }}</span>
           </template>
         </el-table-column>
-        <el-table-column label="操作" width="120" fixed="right">
+        <el-table-column prop="sent_at" label="发送时间" width="180" >
           <template #default="{ row }">
-            <el-button type="primary" size="small" @click="showDetails(row)">
+            <span class="date-text">{{ formatTime(row.sent_at) }}</span>
+          </template>
+        </el-table-column>
+        <el-table-column label="操作" width="85" fixed="right">
+          <template #default="{ row }">
+            <el-button type="primary" link size="small" @click="showDetails(row)">
               <el-icon><InfoFilled /></el-icon>
               详情
             </el-button>
@@ -86,6 +94,7 @@
           layout="prev, pager, next, jumper"
           :total="total"
           @current-change="handlePageChange"
+          background
         />
       </div>
     </el-card>
@@ -95,15 +104,16 @@
       v-model="detailDialogVisible"
       title="邮件详情"
       width="800px"
+      class="modern-dialog"
     >
-      <el-descriptions :column="2" border>
+      <el-descriptions :column="2" border class="detail-descriptions">
         <el-descriptions-item label="ID">{{ currentRow?.id }}</el-descriptions-item>
         <el-descriptions-item label="批次">{{ currentRow?.batch_id }}</el-descriptions-item>
         <el-descriptions-item label="收件人">{{ currentRow?.recipient }}</el-descriptions-item>
         <el-descriptions-item label="抄送">{{ currentRow?.cc }}</el-descriptions-item>
         <el-descriptions-item label="主题">{{ currentRow?.subject }}</el-descriptions-item>
         <el-descriptions-item label="状态">
-          <el-tag :type="getStatusType(currentRow?.status)" size="small">
+          <el-tag :type="getStatusType(currentRow?.status)" size="small" effect="light" round>
             {{ getStatusText(currentRow?.status) }}
           </el-tag>
         </el-descriptions-item>
@@ -111,16 +121,17 @@
         <el-descriptions-item label="发送时间">{{ formatTime(currentRow?.sent_at) }}</el-descriptions-item>
         <el-descriptions-item label="备注" span="2">{{ currentRow?.remark || '无' }}</el-descriptions-item>
         <el-descriptions-item label="错误信息" span="2">
-          <div style="color: red; white-space: pre-wrap">{{ currentRow?.error_msg || '无' }}</div>
+          <div class="error-detail">{{ currentRow?.error_msg || '无' }}</div>
         </el-descriptions-item>
         <el-descriptions-item label="邮件正文" span="2">
-          <div style="max-height: 200px; overflow: auto; white-space: pre-wrap" v-if="currentRow?.body_is_html" v-html="currentRow?.body_text"></div>
-          <div style="max-height: 200px; overflow: auto; white-space: pre-wrap" v-else>{{ currentRow?.body_text }}</div>
+          <div class="body-content" v-if="currentRow?.body_is_html" v-html="currentRow?.body_text"></div>
+          <div class="body-content" v-else>{{ currentRow?.body_text }}</div>
         </el-descriptions-item>
         <el-descriptions-item label="附件" span="2">
-          <div v-if="rowAttachments.length === 0">无附件</div>
-          <ul v-else>
+          <div v-if="rowAttachments.length === 0" class="no-attachments">无附件</div>
+          <ul v-else class="attachment-list">
             <li v-for="(attachment, index) in rowAttachments" :key="index">
+              <el-icon><Document /></el-icon>
               {{ attachment.file_path }}
             </li>
           </ul>
@@ -128,8 +139,10 @@
       </el-descriptions>
       
       <template #footer>
-        <el-button @click="detailDialogVisible = false">关闭</el-button>
-        <el-button type="primary" @click="closeAndResend" v-if="currentRow?.status === 'failed'">重新发送</el-button>
+        <div class="dialog-footer">
+          <el-button @click="detailDialogVisible = false">关闭</el-button>
+          <el-button type="primary" @click="closeAndResend" v-if="currentRow?.status === 'failed'">重新发送</el-button>
+        </div>
       </template>
     </el-dialog>
   </div>
@@ -137,7 +150,7 @@
 
 <script setup lang="ts">
 import { ref, onMounted } from 'vue'
-import { Search, Refresh, InfoFilled, ArrowLeft } from '@element-plus/icons-vue'
+import { Search, Refresh, InfoFilled, Document } from '@element-plus/icons-vue'
 import { getDb } from '@/services/db'
 import { invoke } from '@tauri-apps/api/core'
 import { useAppStore } from '@/stores/app'
@@ -420,31 +433,35 @@ onMounted(async () => {
 
 <style scoped>
 .history-page {
-  max-width: 1500px;
+  max-width: 1200px;
   margin: 0 auto;
+  padding: 10px 0;
 }
 
 .page-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
   margin-bottom: 24px;
 }
 
-.page-header h2 {
+.header-content h2 {
   margin: 0 0 8px 0;
   font-size: 24px;
   font-weight: 600;
-  color: #1f2937;
+  color: var(--canvas-text-primary);
 }
 
-.page-header p {
+.header-content p {
   margin: 0;
-  color: #6b7280;
+  color: var(--canvas-text-secondary);
   font-size: 14px;
 }
 
 .content-card {
-  border-radius: 12px;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
-  border: none;
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--canvas-border);
+  background: var(--canvas-bg-surface);
 }
 
 .card-header {
@@ -458,71 +475,91 @@ onMounted(async () => {
 .filter-section {
   display: flex;
   align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.page-size-wrapper {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.page-size-label {
+  font-size: 14px;
+  color: var(--canvas-text-secondary);
 }
 
 .action-section {
   display: flex;
   align-items: center;
+  gap: 12px;
 }
 
-.flat-table {
-  border-radius: 8px;
-  overflow: hidden;
+.modern-table {
+  width: 100%;
 }
 
-.flat-table :deep(.el-table__header) {
-  background: #f8fafc;
-}
-
-.flat-table :deep(.el-table__header th) {
-  background: #f8fafc;
-  border-bottom: 1px solid #e5e7eb;
-  color: #374151;
-  font-weight: 600;
-  font-size: 14px;
-  padding: 16px 12px;
-}
-
-.flat-table :deep(.el-table__body tr) {
-  transition: all 0.3s ease;
-}
-
-.flat-table :deep(.el-table__body tr:hover) {
-  background: #f8fafc;
-  transform: translateY(-1px);
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
-}
-
-.flat-table :deep(.el-table__body td) {
-  padding: 16px 12px;
-  border-bottom: 1px solid #f3f4f6;
-  font-size: 14px;
-  color: #1f2937;
-}
-
-.flat-table :deep(.el-table--striped .el-table__body tr.el-table__row--striped td) {
-  background: #fafbfc;
-}
-
-.flat-table :deep(.el-tag) {
-  border-radius: 6px;
+.email-text {
   font-weight: 500;
-  padding: 2px 8px;
-  font-size: 12px;
+  color: var(--canvas-text-primary);
+}
+
+.error-text {
+  color: var(--canvas-error);
+  font-size: 13px;
+}
+
+.date-text {
+  color: var(--canvas-text-secondary);
+  font-size: 13px;
 }
 
 .pagination-container {
   display: flex;
   justify-content: center;
-  margin-top: 20px;
+  margin-top: 24px;
+}
+
+.error-detail {
+  color: var(--canvas-error);
+  white-space: pre-wrap;
+  background: var(--canvas-bg-light);
+  padding: 8px;
+  border-radius: 4px;
+}
+
+.body-content {
+  max-height: 200px;
+  overflow: auto;
+  white-space: pre-wrap;
+  background: var(--canvas-bg-light);
+  padding: 12px;
+  border-radius: 4px;
+  border: 1px solid var(--canvas-border-light);
+}
+
+.attachment-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.attachment-list li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 0;
+  color: var(--canvas-text-primary);
+}
+
+.no-attachments {
+  color: var(--canvas-text-secondary);
+  font-style: italic;
 }
 
 /* 响应式设计 */
-@media (max-width: 768px) {
-  .history-page {
-    padding: 0 16px;
-  }
-  
+@media (max-width: 1024px) {
   .card-header {
     flex-direction: column;
     align-items: flex-start;
@@ -530,12 +567,31 @@ onMounted(async () => {
   
   .filter-section {
     width: 100%;
-    justify-content: flex-start;
   }
   
   .action-section {
     width: 100%;
     justify-content: flex-start;
+  }
+}
+
+@media (max-width: 768px) {
+  .history-page {
+    padding: 0 16px;
+  }
+  
+  .filter-section {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  
+  .filter-section .el-select,
+  .filter-section .el-button {
+    width: 100%;
+  }
+  
+  .page-size-wrapper {
+    width: 100%;
   }
 }
 </style>

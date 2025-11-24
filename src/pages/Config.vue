@@ -1,80 +1,70 @@
 <template>
   <div class="config-page">
     <div class="page-header">
-      <h2>邮箱配置</h2>
-      <p>管理多个邮箱配置，但只能启用一个</p>
+      <div class="header-content">
+        <h2>邮箱配置</h2>
+        <p>管理多个邮箱配置，但只能启用一个</p>
+      </div>
+      <el-button @click="showAddDialog = true" type="primary">
+        <el-icon><Plus /></el-icon>
+        添加配置
+      </el-button>
     </div>
 
-    <el-card class="content-card">
-      <template #header>
-        <div class="card-header">
-          <div class="filter-section">
-            <span>邮箱配置列表</span>
-          </div>
-          <div class="action-section">
-            <el-button @click="showAddDialog = true" type="primary">
-              <el-icon><Plus /></el-icon>
-              添加配置
-            </el-button>
-          </div>
-        </div>
-      </template>
-
+    <el-card class="content-card" shadow="never">
       <el-table 
         :data="configs"
-        height="500"
-        class="flat-table"
-        stripe
+        class="modern-table"
         v-loading="loading"
       >
         <el-table-column prop="id" label="ID" width="80" />
         <el-table-column
           prop="email_address"
           label="邮箱地址"
-          min-width="230"
-        />
-        <el-table-column prop="smtp_host" label="SMTP服务器" min-width="150" />
+          min-width="200"
+        >
+          <template #default="{ row }">
+            <span class="email-text">{{ row.email_address }}</span>
+          </template>
+        </el-table-column>
+        <el-table-column prop="smtp_host" label="SMTP服务器" min-width="180" />
         <el-table-column prop="smtp_port" label="端口" width="100" />
         <el-table-column prop="protocol" label="协议" width="100">
           <template #default="{ row }">
-            <el-tag size="small" :type="getProtocolType(row.protocol)">
+            <el-tag size="small" :type="getProtocolType(row.protocol)" effect="light" round>
               {{ getProtocolText(row.protocol) }}
             </el-tag>
           </template>
         </el-table-column>
-        <el-table-column prop="smtp_user" label="用户名" min-width="230" />
-        <el-table-column prop="is_active" label="状态" width="120">
+        <el-table-column prop="smtp_user" label="用户名" min-width="180" />
+        <el-table-column prop="is_active" label="状态" width="100">
           <template #default="{ row }">
             <el-switch
               v-model="row.is_active"
               @click="handleToggleActive(row)"
-              inline-prompt
               :active-value="1"
               :inactive-value="0"
-              active-text="已启用"
-              inactive-text="已禁用"
-              active-color="#13ce66"
-              inactive-color="#bfbfbf"
+              style="--el-switch-on-color: var(--canvas-success)"
             />
           </template>
         </el-table-column>
-        <el-table-column prop="created_at" label="创建时间" width="230">
+        <el-table-column prop="created_at" label="创建时间" width="180">
           <template #default="{ row }">
-            {{ new Date(row.created_at).toLocaleString() }}
+            <span class="date-text">{{ new Date(row.created_at).toLocaleString() }}</span>
           </template>
         </el-table-column>
-        <el-table-column label="操作" width="300" fixed="right">
+        <el-table-column label="操作" width="260" fixed="right">
           <template #default="{ row }">
-            <div style="display: flex; gap: 5px">
-              <el-button size="small" @click="editConfig(row)">
+            <div class="action-buttons">
+              <el-button link type="primary" @click="editConfig(row)">
                 <el-icon><Edit /></el-icon>
                 编辑
               </el-button>
-              <el-button size="small" @click="testConfig(row)" type="primary">
+              <el-button link type="primary" @click="testConfig(row)">
                 <el-icon><Connection /></el-icon>
                 测试
               </el-button>
-              <el-button size="small" @click="deleteConfig(row)" type="danger">
+              <el-button link type="danger" @click="deleteConfig(row)">
                 <el-icon><Delete /></el-icon>
                 删除
               </el-button>
@@ -88,46 +78,55 @@
     <el-dialog
       v-model="showAddDialog"
       :title="editingConfig ? '编辑配置' : '添加配置'"
-      width="600px"
+      width="520px"
       @close="resetForm"
+      class="modern-dialog"
     >
       <el-form
         ref="configFormRef"
         :model="configForm"
         :rules="configRules"
-        label-width="120px"
+        label-width="100px"
+        label-position="top"
         class="config-form"
       >
         <el-form-item label="邮箱地址" prop="email_address">
           <el-input
             v-model="configForm.email_address"
-            placeholder="请输入邮箱地址"
+            placeholder="example@domain.com"
           />
         </el-form-item>
-        <el-form-item label="SMTP服务器" prop="smtp_host">
-          <el-input
-            v-model="configForm.smtp_host"
-            placeholder="请输入SMTP服务器地址"
-          />
-        </el-form-item>
-        <el-form-item label="端口" prop="smtp_port">
-          <el-input-number
-            v-model="configForm.smtp_port"
-            :min="1"
-            :max="65535"
-            style="width: 100%"
-          />
-        </el-form-item>
+        
+        <div class="form-row">
+          <el-form-item label="SMTP服务器" prop="smtp_host" style="flex: 2">
+            <el-input
+              v-model="configForm.smtp_host"
+              placeholder="smtp.example.com"
+            />
+          </el-form-item>
+          <el-form-item label="端口" prop="smtp_port" style="flex: 1">
+            <el-input-number
+              v-model="configForm.smtp_port"
+              :min="1"
+              :max="65535"
+              style="width: 100%"
+              :controls="false"
+            />
+          </el-form-item>
+        </div>
+
         <el-form-item label="协议" prop="protocol">
-          <el-select v-model="configForm.protocol" style="width: 100%">
-            <el-option label="SSL/TLS" value="ssl" />
-            <el-option label="STARTTLS" value="starttls" />
-            <el-option label="明文" value="plain" />
-          </el-select>
+          <el-radio-group v-model="configForm.protocol">
+            <el-radio-button label="ssl">SSL/TLS</el-radio-button>
+            <el-radio-button label="starttls">STARTTLS</el-radio-button>
+            <el-radio-button label="plain">明文</el-radio-button>
+          </el-radio-group>
         </el-form-item>
+
         <el-form-item label="用户名" prop="smtp_user">
-          <el-input v-model="configForm.smtp_user" placeholder="请输入用户名" />
+          <el-input v-model="configForm.smtp_user" placeholder="通常与邮箱地址相同" />
         </el-form-item>
+        
         <el-form-item label="授权码/密码" prop="smtp_secret">
           <el-input
             v-model="configForm.smtp_secret"
@@ -136,21 +135,25 @@
             show-password
           />
         </el-form-item>
-        <el-form-item label="是否启用" v-if="configForm.id">
-          <el-switch
-            v-model="configForm.is_active"
-            :active-value="1"
-            :inactive-value="0"
-          />
+        
+        <el-form-item label="状态" v-if="configForm.id">
+          <div class="switch-wrapper">
+            <el-switch
+              v-model="configForm.is_active"
+              :active-value="1"
+              :inactive-value="0"
+            />
+            <span class="switch-label">{{ configForm.is_active ? '已启用' : '已禁用' }}</span>
+          </div>
         </el-form-item>
       </el-form>
 
       <template #footer>
         <div class="dialog-footer">
           <el-button @click="showAddDialog = false">取消</el-button>
-          <el-button type="primary" @click="saveConfig" :loading="saving"
-            >保存</el-button
-          >
+          <el-button type="primary" @click="saveConfig" :loading="saving">
+            保存配置
+          </el-button>
         </div>
       </template>
     </el-dialog>
@@ -164,7 +167,6 @@ import {
   Plus,
   Edit,
   Connection,
-  MoreFilled,
   Delete,
 } from "@element-plus/icons-vue";
 import { useAppStore } from "@/stores/app";
@@ -484,116 +486,83 @@ onUnmounted(() => {
 
 <style scoped>
 .config-page {
-  max-width: 1500px;
+  max-width: 1200px;
   margin: 0 auto;
+  padding: 10px 0;
 }
 
 .page-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
   margin-bottom: 24px;
 }
 
-.page-header h2 {
+.header-content h2 {
   margin: 0 0 8px 0;
   font-size: 24px;
   font-weight: 600;
-  color: #1f2937;
+  color: var(--canvas-text-primary);
 }
 
-.page-header p {
+.header-content p {
   margin: 0;
-  color: #6b7280;
+  color: var(--canvas-text-secondary);
   font-size: 14px;
 }
 
 .content-card {
-  border-radius: 12px;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
-  border: none;
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--canvas-border);
+  background: var(--canvas-bg-surface);
 }
 
-.card-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 16px;
+.modern-table {
+  width: 100%;
 }
 
-.filter-section {
-  display: flex;
-  align-items: center;
-}
-
-.action-section {
-  display: flex;
-  align-items: center;
-}
-
-.flat-table {
-  border-radius: 8px;
-  overflow: hidden;
-}
-
-.flat-table :deep(.el-table__header) {
-  background: #f8fafc;
-}
-
-.flat-table :deep(.el-table__header th) {
-  background: #f8fafc;
-  border-bottom: 1px solid #e5e7eb;
-  color: #374151;
-  font-weight: 600;
-  font-size: 14px;
-  padding: 16px 12px;
-}
-
-.flat-table :deep(.el-table__body tr) {
-  transition: all 0.3s ease;
-}
-
-.flat-table :deep(.el-table__body tr:hover) {
-  background: #f8fafc;
-  transform: translateY(-1px);
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
-}
-
-.flat-table :deep(.el-table__body td) {
-  padding: 16px 12px;
-  border-bottom: 1px solid #f3f4f6;
-  font-size: 14px;
-  color: #1f2937;
-}
-
-.flat-table :deep(.el-table--striped .el-table__body tr.el-table__row--striped td) {
-  background: #fafbfc;
-}
-
-.flat-table :deep(.el-tag) {
-  border-radius: 6px;
+.email-text {
   font-weight: 500;
-  padding: 2px 8px;
-  font-size: 12px;
+  color: var(--canvas-text-primary);
+}
+
+.date-text {
+  color: var(--canvas-text-secondary);
+  font-size: 13px;
+}
+
+.action-buttons {
+  display: flex;
+  gap: 8px;
+}
+
+.form-row {
+  display: flex;
+  gap: 24px;
+}
+
+.switch-wrapper {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.switch-label {
+  font-size: 14px;
+  color: var(--canvas-text-primary);
 }
 
 /* 响应式设计 */
 @media (max-width: 768px) {
-  .config-page {
-    padding: 0 16px;
-  }
-  
-  .card-header {
+  .page-header {
     flex-direction: column;
     align-items: flex-start;
+    gap: 16px;
   }
   
-  .filter-section {
-    width: 100%;
-    justify-content: flex-start;
-  }
-  
-  .action-section {
-    width: 100%;
-    justify-content: flex-start;
+  .form-row {
+    flex-direction: column;
+    gap: 0;
   }
 }
 </style>

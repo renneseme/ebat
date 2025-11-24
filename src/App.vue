@@ -2,21 +2,23 @@
   <div id="app">
     <!-- 条件渲染：当不是登录页面时显示侧边栏和顶部导航 -->
     <div v-if="route.path !== '/login'" class="canvas-app">
-      <el-container style="height: calc(100vh - 16px)">
+      <el-container style="height: 100vh">
         <!-- 左侧边栏 -->
         <el-aside width="240px" class="sidebar">
           <div class="logo">
-            <h2>EBAT</h2>
-            <p>邮件批量发送工具</p>
+            <div class="logo-icon">
+              <el-icon><Promotion /></el-icon>
+            </div>
+            <div class="logo-text">
+              <h2>EBAT</h2>
+              <p>邮件批量发送工具</p>
+            </div>
           </div>
           
           <el-menu
             router
             class="sidebar-menu"
             :default-active="$route.path"
-            background-color="transparent"
-            text-color="#e8eaed"
-            active-text-color="#ffffff"
           >
             <el-menu-item index="/dashboard">
               <el-icon><HomeFilled /></el-icon>
@@ -42,11 +44,7 @@
           
           <!-- 底部设置 -->
           <div class="sidebar-footer">
-            <el-menu
-              class="sidebar-menu-footer"
-              background-color="transparent"
-              text-color="#e8eaed"
-            >
+            <el-menu class="sidebar-menu">
               <el-menu-item @click="showSettings = true">
                 <el-icon><Setting /></el-icon>
                 <span>设置</span>
@@ -56,28 +54,32 @@
         </el-aside>
         
         <!-- 主内容区 -->
-        <el-container>
+        <el-container class="main-container">
           <el-header class="main-header" data-tauri-drag-region>
             <div class="header-left" @mousedown="handleDragStart">
               <!-- <h1>{{ pageTitle }}</h1> -->
             </div>
             <div class="header-right no-drag">
               <div class="window-controls">
-                <el-button text @click="minimize" class="wc-btn">
+                <button @click="minimize" class="wc-btn">
                   <el-icon><Minus /></el-icon>
-                </el-button>
-                <el-button text @click="toggleMaximize" class="wc-btn">
+                </button>
+                <button @click="toggleMaximize" class="wc-btn">
                   <el-icon><FullScreen /></el-icon>
-                </el-button>
-                <el-button text @click="closeWindow" class="wc-btn close">
+                </button>
+                <button @click="closeWindow" class="wc-btn close">
                   <el-icon><Close /></el-icon>
-                </el-button>
+                </button>
               </div>
             </div>
           </el-header>
           
           <el-main class="main-content">
-            <router-view />
+            <router-view v-slot="{ Component }">
+              <transition name="fade" mode="out-in">
+                <component :is="Component" />
+              </transition>
+            </router-view>
           </el-main>
         </el-container>
       </el-container>
@@ -94,112 +96,143 @@
 <style scoped>
 /* Canvas应用容器 */
 .canvas-app {
-  background: var(--canvas-bg-secondary);
-  min-height: calc(100vh - 16px);
+  background-color: var(--canvas-bg-body);
+  height: calc(100vh - 16px);
+  overflow: hidden;
 }
 
 /* 侧边栏专用样式 */
 .sidebar {
-  background: linear-gradient(180deg, var(--canvas-bg-sidebar) 0%, #111827 100%) !important;
-  border-right: 1px solid var(--canvas-border-medium);
-  box-shadow: 2px 0 10px rgba(0, 0, 0, 0.1);
+  background-color: var(--canvas-bg-sidebar);
+  border-right: 1px solid var(--canvas-border-light);
+  display: flex;
+  flex-direction: column;
+  z-index: 10;
 }
 
 .logo {
-  padding: 24px 20px;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
-  margin-bottom: 8px;
+  padding: 32px 24px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
 }
 
-.logo h2 {
-  color: var(--canvas-text-inverse);
+.logo-icon {
+  width: 40px;
+  height: 40px;
+  background: linear-gradient(135deg, var(--primary-600), var(--primary-500));
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: white;
+  font-size: 20px;
+  box-shadow: var(--canvas-shadow);
+}
+
+.logo-text h2 {
+  color: var(--canvas-text-primary);
   font-weight: 700;
-  font-size: 28px;
-  margin: 0 0 4px;
-  letter-spacing: -0.025em;
+  font-size: 20px;
+  margin: 0;
+  line-height: 1.2;
 }
 
-.logo p {
-  color: var(--canvas-gray-400);
-  font-size: 11px;
-  font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.15em;
-  margin: 0;
+.logo-text p {
+  color: var(--canvas-text-secondary);
+  font-size: 12px;
+  margin: 2px 0 0;
 }
 
 /* 菜单样式优化 */
 .sidebar-menu {
-  background: transparent !important;
-  border: none !important;
-  padding: 0 8px;
+  flex: 1;
+  padding: 0 12px;
 }
 
-.sidebar-menu-footer {
-  background: transparent !important;
-  border: none !important;
-  padding: 0 8px;
+/* 侧边栏底部 */
+.sidebar-footer {
+  padding: 16px 0;
+  border-top: 1px solid var(--canvas-border-light);
 }
 
 /* 主内容区样式 */
-.main-content {
-  background: var(--canvas-bg-secondary);
-  padding: 0px 24px;
-  overflow-y: auto;
+.main-container {
+  background-color: var(--canvas-bg-body);
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
 }
 
 .main-header {
-  background: var(--canvas-bg-secondary) !important;
-  border-bottom: none !important;
-  padding: 0 24px;
-  height: 32px;
+  height: 40px;
+  padding: 0 10px;
   display: flex;
   align-items: center;
   justify-content: space-between;
+  background-color: transparent;
 }
 
 .header-left h1 {
   color: var(--canvas-text-primary);
   font-weight: 600;
-  font-size: 20px;
+  font-size: 24px;
   margin: 0;
 }
 
 .header-right .window-controls {
   display: flex;
-  gap: 4px;
+  gap: 8px;
 }
 
 .wc-btn {
-  width: 40px !important;
-  height: 40px !important;
-  border-radius: 8px !important;
-  background: transparent !important;
-  border: none !important;
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  background: transparent;
+  border: none;
   display: flex;
   align-items: center;
   justify-content: center;
-  transition: all 0.2s ease !important;
-  font-size: 16px;
+  color: var(--canvas-text-secondary);
+  cursor: pointer;
+  transition: all 0.2s ease;
 }
 
 .wc-btn:hover {
-  background-color: var(--canvas-gray-100) !important;
-  transform: scale(1.05);
+  background-color: var(--gray-200);
+  color: var(--canvas-text-primary);
 }
 
 .wc-btn.close:hover {
-  background-color: var(--canvas-error) !important;
-  color: white !important;
+  background-color: var(--canvas-error);
+  color: white;
 }
 
-/* 侧边栏底部 */
-.sidebar-footer {
-  position: absolute;
-  bottom: 16px;
-  left: 0;
-  right: 0;
-  padding: 0 8px;
+.main-content {
+  padding: 32px;
+  overflow-y: auto;
+  height: calc(100vh - 64px);
+}
+
+/* 路由过渡动画 */
+.fade-enter-active,
+.fade-leave-active {
+  transition: opacity 0.2s ease;
+}
+
+.fade-enter-from,
+.fade-leave-to {
+  opacity: 0;
+}
+
+/* 禁止拖拽区域 */
+.no-drag {
+  -webkit-app-region: no-drag;
+}
+
+[data-tauri-drag-region] {
+  -webkit-app-region: drag;
 }
 </style>
 
@@ -215,7 +248,8 @@ import {
   Setting,
   Minus,
   FullScreen,
-  Close
+  Close,
+  Promotion
 } from '@element-plus/icons-vue'
 import { useAppStore } from '@/stores/app'
 import { getActiveEmailConfig } from '@/services/db'
@@ -314,207 +348,3 @@ const toggleMaximize = async () => {
 }
 const closeWindow = () => { win.close() }
 </script>
-
-<style scoped>
-/* 全局样式重置 */
-html, body, #app {
-  height: 100%;
-  margin: 0;
-  padding: 0;
-  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-}
-
-/* 侧边栏样式 */
-.sidebar {
-  background: linear-gradient(180deg, #1e3a8a 0%, #3730a3 100%);
-  display: flex;
-  flex-direction: column;
-  position: relative;
-  box-shadow: 2px 0 8px rgba(0, 0, 0, 0.1);
-}
-
-.logo {
-  text-align: center;
-  padding: 32px 20px 24px;
-  color: white;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
-}
-
-.logo h2 {
-  margin: 0;
-  font-size: 24px;
-  font-weight: 700;
-  letter-spacing: 2px;
-}
-
-.logo p {
-  margin: 8px 0 0;
-  font-size: 12px;
-  opacity: 0.8;
-}
-
-/* 侧边栏菜单 */
-.sidebar-menu {
-  flex: 1;
-  border: none;
-  padding-top: 16px;
-}
-
-.sidebar-menu .el-menu-item {
-  height: 48px;
-  line-height: 48px;
-  margin: 2px 16px;
-  border-radius: 8px;
-  transition: all 0.3s ease;
-  display: flex;
-  align-items: center;
-}
-
-.sidebar-menu .el-menu-item:hover {
-  background-color: rgba(255, 255, 255, 0.1) !important;
-}
-
-.sidebar-menu .el-menu-item.is-active {
-  background-color: rgba(255, 255, 255, 0.2) !important;
-  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
-}
-
-.sidebar-menu .el-icon {
-  margin-right: 12px;
-  font-size: 16px;
-}
-
-/* 底部菜单 */
-.sidebar-footer {
-  border-top: 1px solid rgba(255, 255, 255, 0.1);
-  padding: 16px 0;
-}
-
-.sidebar-menu-footer {
-  border: none;
-}
-
-.sidebar-menu-footer .el-menu-item {
-  height: 44px;
-  line-height: 44px;
-  margin: 0 16px;
-  border-radius: 6px;
-  transition: all 0.3s ease;
-  display: flex;
-  align-items: center;
-}
-
-.sidebar-menu-footer .el-menu-item:hover {
-  background-color: rgba(255, 255, 255, 0.1) !important;
-}
-
-.sidebar-menu-footer .el-icon {
-  margin-right: 10px;
-  font-size: 16px;
-}
-
-/* 主内容区 */
-.main-header {
-  background: #f8fafc;
-  border-bottom: none;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 0 24px;
-  height: 32px;
-}
-
-.header-left h1 {
-  margin: 0;
-  font-size: 20px;
-  font-weight: 600;
-  color: #1e293b;
-  letter-spacing: 0.5px;
-}
-
-.header-right {
-  display: flex;
-  align-items: center;
-}
-
-.window-controls {
-  display: flex;
-  gap: 8px;
-}
-
-.wc-btn {
-  width: 32px;
-  height: 32px;
-  border-radius: 6px;
-  transition: all 0.3s ease;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.wc-btn:hover {
-  background-color: rgba(0, 0, 0, 0.05);
-}
-
-.wc-btn.close:hover {
-  background-color: #ef4444;
-  color: white;
-}
-
-.main-content {
-  background: #f8fafc;
-  padding: 24px;
-  overflow-y: auto;
-}
-
-/* 响应式设计 */
-@media (max-width: 768px) {
-  .sidebar {
-    width: 200px !important;
-  }
-  
-  .main-content {
-    padding: 16px;
-  }
-  
-  .main-header {
-    padding: 0 16px;
-  }
-  
-  .header-left h1 {
-    font-size: 18px;
-  }
-}
-
-@media (max-width: 576px) {
-  .sidebar {
-    width: 180px !important;
-  }
-  
-  .logo {
-    padding: 24px 16px 16px;
-  }
-  
-  .logo h2 {
-    font-size: 20px;
-  }
-  
-  .window-controls {
-    gap: 4px;
-  }
-  
-  .wc-btn {
-    width: 28px;
-    height: 28px;
-  }
-}
-
-/* 禁止拖拽区域 */
-.no-drag {
-  -webkit-app-region: no-drag;
-}
-
-[data-tauri-drag-region] {
-  -webkit-app-region: drag;
-}
-</style>

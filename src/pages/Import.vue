@@ -1,27 +1,35 @@
 <template>
   <div class="import-page">
     <div class="page-header">
-      <h2>导入邮件</h2>
-      <p>批量导入邮件数据并进行发送</p>
+      <div class="header-content">
+        <h2>导入邮件</h2>
+        <p>批量导入邮件数据并进行发送</p>
+      </div>
+      <div class="header-actions">
+        <el-button @click="downloadTemplate">
+          下载导入模板
+        </el-button>
+        <el-upload :auto-upload="false" :on-change="onFile" accept=".xlsx,.xls" :show-file-list="false">
+          <el-button type="primary">
+            <el-icon><Upload /></el-icon>
+            选择 Excel 文件
+          </el-button>
+        </el-upload>
+      </div>
     </div>
 
-    <el-card class="content-card">
-      <template #header>
-        <div class="card-header">
-          <span>导入邮件</span>
-          <div class="toolbar">
-            <el-button @click="downloadTemplate">
-              下载导入模板
-            </el-button>
-            <el-upload :auto-upload="false" :on-change="onFile" accept=".xlsx,.xls">
-              <el-button type="primary">选择 Excel 文件</el-button>
-            </el-upload>
-          </div>
-        </div>
-      </template>
-
-      <div style="margin-bottom:16px;color:#888;">
-        <span>模板列：收件人地址、邮件标题、邮件正文、附件、抄送人地址、备注</span>
+    <el-card class="content-card" shadow="never">
+      <div class="card-header-info">
+        <el-alert
+          title="模板列说明"
+          type="info"
+          :closable="false"
+          show-icon
+        >
+          <template #default>
+            包含以下列：收件人地址、邮件标题、邮件正文、附件、抄送人地址、备注
+          </template>
+        </el-alert>
       </div>
 
       <div v-if="rows.length" class="table-container">
@@ -29,14 +37,17 @@
           :data="rows" 
           height="400"
           style="width: 100%"
-          class="flat-table"
-          stripe
+          class="modern-table"
         >
           <el-table-column 
             prop="recipient" 
             label="收件人地址" 
             min-width="200"
-          />
+          >
+            <template #default="{ row }">
+              <span class="email-text">{{ row.recipient }}</span>
+            </template>
+          </el-table-column>
           <el-table-column 
             prop="subject" 
             label="邮件标题" 
@@ -66,15 +77,22 @@
             min-width="150"
           />
         </el-table>
-        <div style="margin-top:16px;display:flex;align-items:center;">
+        
+        <div class="action-footer">
           <el-checkbox v-model="bodyIsHtml">正文为HTML</el-checkbox>
-          <el-button type="success" style="margin-left:16px" @click="startSend" :loading="sending">
-            开始发送
-          </el-button>
-          <el-button @click="goToQueue" v-if="qs.currentBatchId" type="primary" style="margin-left:8px">
-            查看队列
-          </el-button>
+          <div class="footer-buttons">
+            <el-button @click="goToQueue" v-if="qs.currentBatchId">
+              查看队列
+            </el-button>
+            <el-button type="primary" @click="startSend" :loading="sending">
+              开始发送
+            </el-button>
+          </div>
         </div>
+      </div>
+      
+      <div v-else class="empty-state">
+        <el-empty description="暂无数据，请先导入Excel文件" />
       </div>
     </el-card>
   </div>
@@ -89,6 +107,7 @@ import { ElMessage } from 'element-plus'
 import { useAppStore } from '@/stores/app'
 import { saveBatchAndJobs } from '@/services/db'
 import { useQueueStore } from '@/stores/queue'
+import { Upload } from '@element-plus/icons-vue'
 
 const router = useRouter()
 const rows = ref<any[]>([])
@@ -177,109 +196,101 @@ onMounted(async () => {
 
 <style scoped>
 .import-page {
-  max-width: 1500px;
+  max-width: 1200px;
   margin: 0 auto;
+  padding: 10px 0;
 }
 
 .page-header {
-  margin-bottom: 24px;
-}
-
-.page-header h2 {
-  margin: 0 0 8px 0;
-  font-size: 24px;
-  font-weight: 600;
-  color: #1f2937;
-}
-
-.page-header p {
-  margin: 0;
-  color: #6b7280;
-  font-size: 14px;
-}
-
-.content-card {
-  border-radius: 12px;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
-  border: none;
-}
-
-.card-header {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  font-weight: 600;
-  color: #1f2937;
+  margin-bottom: 24px;
 }
 
-.toolbar {
+.header-content h2 {
+  margin: 0 0 8px 0;
+  font-size: 24px;
+  font-weight: 600;
+  color: var(--canvas-text-primary);
+}
+
+.header-content p {
+  margin: 0;
+  color: var(--canvas-text-secondary);
+  font-size: 14px;
+}
+
+.header-actions {
   display: flex;
   gap: 12px;
 }
 
-.table-container {
-  margin-top: 8px;
+.content-card {
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--canvas-border);
+  background: var(--canvas-bg-surface);
 }
 
-.flat-table {
-  border-radius: 8px;
-  overflow: hidden;
+.card-header-info {
+  margin-bottom: 20px;
 }
 
-.flat-table :deep(.el-table__header) {
-  background: #f8fafc;
+.modern-table {
+  width: 100%;
 }
 
-.flat-table :deep(.el-table__header th) {
-  background: #f8fafc;
-  border-bottom: 1px solid #e5e7eb;
-  color: #374151;
-  font-weight: 600;
-  font-size: 14px;
-  padding: 16px 12px;
+.email-text {
+  font-weight: 500;
+  color: var(--canvas-text-primary);
 }
 
-.flat-table :deep(.el-table__body tr) {
-  transition: all 0.3s ease;
+.action-footer {
+  margin-top: 24px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding-top: 20px;
+  border-top: 1px solid var(--canvas-border-light);
 }
 
-.flat-table :deep(.el-table__body tr:hover) {
-  background: #f8fafc;
-  transform: translateY(-1px);
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+.footer-buttons {
+  display: flex;
+  gap: 12px;
 }
 
-.flat-table :deep(.el-table__body td) {
-  padding: 12px;
-  border-bottom: 1px solid #f3f4f6;
-  font-size: 14px;
-  color: #1f2937;
-}
-
-.flat-table
-  :deep(.el-table--striped .el-table__body tr.el-table__row--striped td) {
-  background: #fafbfc;
+.empty-state {
+  padding: 40px 0;
 }
 
 /* 响应式设计 */
 @media (max-width: 768px) {
-  .import-page {
-    padding: 0 16px;
-  }
-
-  .card-header {
+  .page-header {
     flex-direction: column;
     align-items: flex-start;
-    gap: 12px;
+    gap: 16px;
   }
-
-  .toolbar {
+  
+  .header-actions {
+    width: 100%;
+  }
+  
+  .header-actions .el-button {
+    flex: 1;
+  }
+  
+  .action-footer {
     flex-direction: column;
+    gap: 16px;
+    align-items: flex-start;
+  }
+  
+  .footer-buttons {
     width: 100%;
   }
-
-  .toolbar .el-button {
-    width: 100%;
+  
+  .footer-buttons .el-button {
+    flex: 1;
   }
 }
 </style>

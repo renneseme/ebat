@@ -1,12 +1,14 @@
 <template>
   <div class="queue-page">
     <div class="page-header">
-      <h2>发送队列</h2>
-      <p>最新批次（ID：{{ qs.currentBatchId || "暂无数据" }}）</p>
+      <div class="header-content">
+        <h2>发送队列</h2>
+        <p>最新批次（ID：{{ qs.currentBatchId || "暂无数据" }}）</p>
+      </div>
       <div v-if="qs.syncInProgress" class="sync-status">
         <el-icon class="loading-icon"><Loading /></el-icon>
         正在同步状态...
-        <span v-if="qs.lastSyncTime"
+        <span v-if="qs.lastSyncTime" class="sync-time"
           >最后同步：{{ formatTime(qs.lastSyncTime) }}</span
         >
       </div>
@@ -69,7 +71,7 @@
       />
     </div>
 
-    <el-card class="content-card">
+    <el-card class="content-card" shadow="never">
       <template #header>
         <div class="card-header">
           <span>邮件发送队列</span>
@@ -77,21 +79,19 @@
             <el-button
               @click="forceResync"
               :loading="qs.syncInProgress"
-              type="info"
+              :icon="Refresh"
             >
-              <el-icon><Refresh /></el-icon>
               强制同步
             </el-button>
             <el-button
               @click="retrySelected"
               :disabled="selectedRows.length === 0"
               type="warning"
+              :icon="Refresh"
             >
-              <el-icon><Refresh /></el-icon>
               重发选中项
             </el-button>
-            <el-button @click="reload" type="primary">
-              <el-icon><Refresh /></el-icon>
+            <el-button @click="reload" type="primary" :icon="Refresh">
               刷新
             </el-button>
           </div>
@@ -102,8 +102,7 @@
         :data="qs.jobs"
         height="500"
         v-loading="!qs.currentBatchId"
-        class="flat-table"
-        stripe
+        class="modern-table"
         @selection-change="handleSelectionChange"
       >
         <el-table-column type="selection" width="55" />
@@ -117,7 +116,7 @@
         />
         <el-table-column prop="status" label="状态" width="120">
           <template #default="{ row }">
-            <el-tag :type="getStatusType(row.status)" size="small">
+            <el-tag :type="getStatusType(row.status)" size="small" effect="light" round>
               {{ getStatusText(row.status) }}
             </el-tag>
           </template>
@@ -127,15 +126,19 @@
           label="错误信息"
           min-width="200"
           show-overflow-tooltip
-        />
+        >
+          <template #default="{ row }">
+            <span class="error-text">{{ row.error_msg }}</span>
+          </template>
+        </el-table-column>
         <el-table-column prop="sent_at" label="发送时间" width="180" >
           <template #default="{ row }">
-            {{ formatTime(row.sent_at) }}
+            <span class="date-text">{{ formatTime(row.sent_at) }}</span>
           </template>
         </el-table-column>
         <el-table-column prop="updated_at" label="更新时间" width="180" >
           <template #default="{ row }">
-            {{ formatTime(row.updated_at) }}
+            <span class="date-text">{{ formatTime(row.updated_at) }}</span>
           </template>
         </el-table-column>
       </el-table>
@@ -303,38 +306,47 @@ onUnmounted(() => {
 
 <style scoped>
 .queue-page {
-  max-width: 1500px;
+  max-width: 1200px;
   margin: 0 auto;
+  padding: 10px 0;
 }
 
 .page-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
   margin-bottom: 24px;
 }
 
-.page-header h2 {
+.header-content h2 {
   margin: 0 0 8px 0;
   font-size: 24px;
   font-weight: 600;
-  color: #1f2937;
+  color: var(--canvas-text-primary);
 }
 
-.page-header p {
+.header-content p {
   margin: 0;
-  color: #6b7280;
+  color: var(--canvas-text-secondary);
   font-size: 14px;
 }
 
 .sync-status {
-  margin-top: 12px;
   padding: 8px 16px;
-  background: #f0f9ff;
-  border: 1px solid #0ea5e9;
-  border-radius: 6px;
-  font-size: 14px;
-  color: #0369a1;
+  background: var(--primary-50);
+  border: 1px solid var(--primary-200);
+  border-radius: var(--radius-md);
+  font-size: 13px;
+  color: var(--primary-700);
   display: flex;
   align-items: center;
   gap: 8px;
+}
+
+.sync-time {
+  color: var(--primary-500);
+  font-size: 12px;
+  margin-left: 8px;
 }
 
 .loading-icon {
@@ -352,71 +364,72 @@ onUnmounted(() => {
 
 .progress-card {
   margin-bottom: 24px;
-  padding: 20px;
-  background: #ffffff;
-  border-radius: 12px;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
-  border: 1px solid #e5e7eb;
+  padding: 24px;
+  background: var(--canvas-bg-surface);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--canvas-shadow-sm);
+  border: 1px solid var(--canvas-border);
 }
 
 .progress-header {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  margin-bottom: 16px;
+  margin-bottom: 20px;
 }
 
 .progress-header h3 {
   margin: 0;
   font-size: 18px;
   font-weight: 600;
-  color: #1f2937;
+  color: var(--canvas-text-primary);
 }
 
 .progress-percentage {
   font-size: 24px;
   font-weight: 700;
-  color: #3b82f6;
+  color: var(--canvas-primary);
 }
 
 .progress-stats {
   display: flex;
-  gap: 24px;
-  margin-bottom: 20px;
+  gap: 32px;
+  margin-bottom: 24px;
   flex-wrap: wrap;
 }
 
 .stat-item {
   display: flex;
   flex-direction: column;
-  align-items: center;
   min-width: 80px;
 }
 
 .stat-label {
   font-size: 12px;
-  color: #6b7280;
-  margin-bottom: 4px;
+  color: var(--canvas-text-secondary);
+  margin-bottom: 6px;
   text-transform: uppercase;
   letter-spacing: 0.5px;
+  font-weight: 500;
 }
 
 .stat-value {
-  font-size: 20px;
+  font-size: 24px;
   font-weight: 600;
-  color: #1f2937;
+  color: var(--canvas-text-primary);
+  line-height: 1;
 }
 
 .stat-value.sent {
-  color: #10b981;
+  color: var(--canvas-success);
 }
 
 .stat-value.failed {
-  color: #ef4444;
+  color: var(--canvas-error);
 }
 
 .stat-value.waiting {
-  color: #f59e0b;
+  color: var(--canvas-warning);
 }
 
 .progress-bar {
@@ -424,15 +437,17 @@ onUnmounted(() => {
 }
 
 .content-card {
-  border-radius: 12px;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
-  border: none;
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--canvas-border);
+  background: var(--canvas-bg-surface);
 }
 
 .card-header {
   display: flex;
   justify-content: space-between;
   align-items: center;
+  font-weight: 600;
+  color: var(--canvas-text-primary);
 }
 
 .action-section {
@@ -440,51 +455,18 @@ onUnmounted(() => {
   gap: 12px;
 }
 
-.flat-table {
-  border-radius: 8px;
-  overflow: hidden;
+.modern-table {
+  width: 100%;
 }
 
-.flat-table :deep(.el-table__header) {
-  background: #f8fafc;
+.error-text {
+  color: var(--canvas-error);
+  font-size: 13px;
 }
 
-.flat-table :deep(.el-table__header th) {
-  background: #f8fafc;
-  border-bottom: 1px solid #e5e7eb;
-  color: #374151;
-  font-weight: 600;
-  font-size: 14px;
-  padding: 16px 12px;
-}
-
-.flat-table :deep(.el-table__body tr) {
-  transition: all 0.3s ease;
-}
-
-.flat-table :deep(.el-table__body tr:hover) {
-  background: #f8fafc;
-  transform: translateY(-1px);
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
-}
-
-.flat-table :deep(.el-table__body td) {
-  padding: 16px 12px;
-  border-bottom: 1px solid #f3f4f6;
-  font-size: 14px;
-  color: #1f2937;
-}
-
-.flat-table
-  :deep(.el-table--striped .el-table__body tr.el-table__row--striped td) {
-  background: #fafbfc;
-}
-
-.flat-table :deep(.el-tag) {
-  border-radius: 6px;
-  font-weight: 500;
-  padding: 2px 8px;
-  font-size: 12px;
+.date-text {
+  color: var(--canvas-text-secondary);
+  font-size: 13px;
 }
 
 /* 响应式设计 */
@@ -493,15 +475,22 @@ onUnmounted(() => {
     padding: 0 16px;
   }
 
+  .page-header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 16px;
+  }
+
   .card-header {
     flex-direction: column;
     align-items: flex-start;
-    gap: 12px;
+    gap: 16px;
   }
 
   .action-section {
     width: 100%;
     justify-content: flex-start;
+    flex-wrap: wrap;
   }
 
   .progress-stats {
@@ -510,29 +499,6 @@ onUnmounted(() => {
 
   .stat-item {
     min-width: 60px;
-  }
-}
-
-@media (max-width: 480px) {
-  .progress-stats {
-    gap: 12px;
-  }
-
-  .stat-item {
-    min-width: 50px;
-  }
-
-  .stat-value {
-    font-size: 16px;
-  }
-
-  .action-section {
-    flex-direction: column;
-    width: 100%;
-  }
-
-  .action-section .el-button {
-    width: 100%;
   }
 }
 </style>

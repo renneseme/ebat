@@ -187,13 +187,10 @@ const savePasswordSettings = async () => {
 
 .settings-menu-list .el-menu-item:hover {
   background-color: #f0f9ff;
-  color: #409eff;
 }
 
 .settings-menu-list .el-menu-item.is-active {
   background-color: #ecf5ff;
-  color: #409eff;
-  border-right: 3px solid #409eff;
 }
 
 .settings-menu-list .el-icon {

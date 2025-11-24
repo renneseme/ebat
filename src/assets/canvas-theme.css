@@ -1,412 +1,527 @@
-/* Canvas风格主题样式 */
+/* Modern Clean Theme */
 
-/* 基础变量定义 */
 :root {
-  /* Canvas风格配色方案 */
-  --canvas-primary: #6366F1;          /* 主色调 - 靛蓝色 */
-  --canvas-primary-light: #818CF8;    /* 主色调-浅 */
-  --canvas-primary-dark: #4F46E5;     /* 主色调-深 */
-  --canvas-secondary: #06B6D4;        /* 辅助色 - 青色 */
-  --canvas-accent: #F59E0B;           /* 强调色 - 琥珀色 */
-  
-  /* 中性色 */
-  --canvas-gray-50: #F9FAFB;
-  --canvas-gray-100: #F3F4F6;
-  --canvas-gray-200: #E5E7EB;
-  --canvas-gray-300: #D1D5DB;
-  --canvas-gray-400: #9CA3AF;
-  --canvas-gray-500: #6B7280;
-  --canvas-gray-600: #4B5563;
-  --canvas-gray-700: #374151;
-  --canvas-gray-800: #1F2937;
-  --canvas-gray-900: #111827;
-  
-  /* 功能色 */
-  --canvas-success: #10B981;          /* 成功 - 绿色 */
-  --canvas-warning: #F59E0B;          /* 警告 - 琥珀色 */
-  --canvas-error: #EF4444;            /* 错误 - 红色 */
-  --canvas-info: #3B82F6;             /* 信息 - 蓝色 */
-  
-  /* 背景色 */
-  --canvas-bg-primary: #FFFFFF;       /* 主背景 */
-  --canvas-bg-secondary: #F9FAFB;     /* 次要背景 */
-  --canvas-bg-tertiary: #F3F4F6;      /* 三级背景 */
-  --canvas-bg-sidebar: #1F2937;       /* 侧边栏背景 */
-  
-  /* 文字颜色 */
-  --canvas-text-primary: #111827;     /* 主文字 */
-  --canvas-text-secondary: #6B7280;   /* 次要文字 */
-  --canvas-text-muted: #9CA3AF;       /* 弱化文字 */
-  --canvas-text-inverse: #FFFFFF;     /* 反色文字 */
-  
-  /* 边框 */
-  --canvas-border-light: #E5E7EB;
-  --canvas-border-medium: #D1D5DB;
-  --canvas-border-dark: #9CA3AF;
-  
-  /* 阴影 */
+  /* Color Palette - Refined & Modern */
+  /* Primary Color: #09AB75 (Green/Teal) */
+  --primary-50: #e6f7f1;
+  --primary-100: #c1ebd9;
+  --primary-200: #97dec0;
+  --primary-300: #6ad0a6;
+  --primary-400: #44c38d;
+  --primary-500: #09ab75;
+  /* Main Brand Color */
+  --primary-600: #078a5e;
+  --primary-700: #056947;
+  --primary-800: #044931;
+  --primary-900: #02291b;
+
+  --gray-50: #f9fafb;
+  --gray-100: #f3f4f6;
+  --gray-200: #e5e7eb;
+  --gray-300: #d1d5db;
+  --gray-400: #9ca3af;
+  --gray-500: #6b7280;
+  --gray-600: #4b5563;
+  --gray-700: #374151;
+  --gray-800: #1f2937;
+  --gray-900: #111827;
+
+  /* Semantic Colors */
+  --canvas-primary: var(--primary-500);
+  --canvas-primary-light: var(--primary-400);
+  --canvas-primary-dark: var(--primary-600);
+
+  --canvas-success: #10b981;
+  --canvas-warning: #f59e0b;
+  --canvas-error: #ef4444;
+  --canvas-info: #3b82f6;
+
+  /* Backgrounds */
+  --canvas-bg-body: var(--gray-50);
+  --canvas-bg-surface: #ffffff;
+  --canvas-bg-sidebar: #ffffff;
+  --canvas-bg-hover: var(--gray-50);
+  --canvas-bg-active: var(--gray-100);
+
+  /* Text */
+  --canvas-text-primary: var(--gray-900);
+  --canvas-text-secondary: var(--gray-500);
+  --canvas-text-muted: var(--gray-400);
+  --canvas-text-inverse: #ffffff;
+
+  /* Borders */
+  --canvas-border: var(--gray-200);
+  --canvas-border-light: var(--gray-100);
+
+  /* Shadows - Soft & Diffused */
   --canvas-shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
-  --canvas-shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
-  --canvas-shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
-  --canvas-shadow-xl: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+  --canvas-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -1px rgba(0, 0, 0, 0.03);
+  --canvas-shadow-md: 0 10px 15px -3px rgba(0, 0, 0, 0.05), 0 4px 6px -2px rgba(0, 0, 0, 0.025);
+  --canvas-shadow-lg: 0 20px 25px -5px rgba(0, 0, 0, 0.05), 0 10px 10px -5px rgba(0, 0, 0, 0.02);
+
+  /* Radius */
+  --radius-sm: 4px;
+  --radius-md: 6px;
+  --radius-lg: 8px;
+  --radius-xl: 12px;
+  --radius-full: 9999px;
+
+  /* Element Plus Color Overrides */
+  --el-color-primary: var(--primary-500);
+  --el-color-primary-light-3: var(--primary-300);
+  --el-color-primary-light-5: var(--primary-200);
+  --el-color-primary-light-7: var(--primary-100);
+  --el-color-primary-light-9: var(--primary-50);
+  --el-color-primary-dark-2: var(--primary-600);
+
+  /* Semantic Color Overrides */
+  --el-color-success: var(--canvas-success);
+  --el-color-warning: var(--canvas-warning);
+  --el-color-danger: var(--canvas-error);
+  --el-color-error: var(--canvas-error);
+  --el-color-info: var(--canvas-info);
 }
 
-/* Canvas风格覆盖样式 */
-
-/* 侧边栏样式 */
-.sidebar {
-  background: linear-gradient(180deg, var(--canvas-bg-sidebar) 0%, #111827 100%) !important;
-  border-right: 1px solid var(--canvas-border-medium);
-}
-
-.logo h2 {
-  color: var(--canvas-text-inverse);
-  font-weight: 700;
-  font-size: 24px;
-  letter-spacing: -0.025em;
-}
-
-.logo p {
-  color: var(--canvas-gray-400);
-  font-size: 12px;
-  font-weight: 500;
-  text-transform: uppercase;
-  letter-spacing: 0.1em;
-}
-
-/* 菜单样式 */
-.sidebar-menu {
-  border: none !important;
-}
-
-.el-menu-item {
-  border-radius: 8px !important;
-  margin: 2px 8px !important;
-  padding-left: 16px !important;
-  font-weight: 500 !important;
-  transition: all 0.2s ease !important;
-}
-
-.el-menu-item:hover {
-  background-color: rgba(255, 255, 255, 0.08) !important;
-  transform: translateX(2px);
-}
-
-.el-menu-item.is-active {
-  background: linear-gradient(135deg, var(--canvas-primary) 0%, var(--canvas-primary-light) 100%) !important;
-  color: var(--canvas-text-inverse) !important;
-  box-shadow: var(--canvas-shadow-md);
-}
-
-.el-menu-item.is-active::before {
-  content: '';
-  position: absolute;
-  left: 0;
-  top: 50%;
-  transform: translateY(-50%);
-  width: 3px;
-  height: 24px;
-  background: var(--canvas-text-inverse);
-  border-radius: 2px;
-}
-
-/* 头部样式 */
-.main-header {
-  background: var(--canvas-bg-primary) !important;
-  border-bottom: 1px solid var(--canvas-border-light);
-  backdrop-filter: blur(10px);
-}
-
-.main-header h1 {
+/* Global Reset & Base Styles */
+body {
+  background-color: var(--canvas-bg-body);
   color: var(--canvas-text-primary);
-  font-weight: 600;
-  font-size: 18px;
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  -webkit-font-smoothing: antialiased;
 }
 
-/* 窗口控制按钮 */
-.wc-btn {
-  border-radius: 6px !important;
-  transition: all 0.2s ease !important;
-  width: 32px !important;
-  height: 32px !important;
+/* Element Plus Overrides for Modern Look */
+
+/* Buttons */
+.el-button {
+  border-radius: var(--radius-md) !important;
+  font-weight: 500 !important;
+  padding: 8px 16px !important;
+  /* Smaller padding */
+  height: 34px !important;
+  /* Smaller height */
+  font-size: 14px !important;
+  /* Smaller font */
+  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1) !important;
 }
 
-.wc-btn:hover {
-  background-color: var(--canvas-gray-100) !important;
-  transform: scale(1.05);
+/* Primary Button - Outline/Ghost Style */
+.el-button--primary {
+  background-color: transparent !important;
+  border: 1px solid var(--canvas-primary) !important;
+  color: var(--canvas-primary) !important;
+  box-shadow: none !important;
 }
 
-.wc-btn.close:hover {
-  background-color: var(--canvas-error) !important;
-  color: white !important;
-}
-
-/* 卡片样式 */
-.el-card {
-  border: 1px solid var(--canvas-border-light) !important;
-  border-radius: 12px !important;
-  box-shadow: var(--canvas-shadow-sm) !important;
-  transition: all 0.2s ease !important;
-}
-
-.el-card:hover {
-  box-shadow: var(--canvas-shadow-md) !important;
+.el-button--primary:hover,
+.el-button--primary:focus {
+  background-color: var(--primary-50) !important;
+  border-color: var(--canvas-primary) !important;
+  color: var(--canvas-primary) !important;
   transform: translateY(-1px);
+}
+
+.el-button--primary:active {
+  background-color: var(--primary-100) !important;
+  transform: translateY(0);
+}
+
+/* Warning Button - Outline Style */
+.el-button--warning {
+  background-color: transparent !important;
+  border: 1px solid var(--canvas-warning) !important;
+  color: var(--canvas-warning) !important;
+}
+
+.el-button--warning:hover {
+  background-color: #fffbeb !important;
+  /* Amber-50 */
+  border-color: var(--canvas-warning) !important;
+  color: var(--canvas-warning) !important;
+}
+
+/* Danger Button - Outline Style */
+.el-button--danger {
+  background-color: transparent !important;
+  border: 1px solid var(--canvas-error) !important;
+  color: var(--canvas-error) !important;
+}
+
+.el-button--danger:hover {
+  background-color: #fef2f2 !important;
+  /* Red-50 */
+  border-color: var(--canvas-error) !important;
+  color: var(--canvas-error) !important;
+}
+
+/* Cards */
+.el-card {
+  border: 1px solid var(--canvas-border) !important;
+  border-radius: var(--radius-lg) !important;
+  box-shadow: var(--canvas-shadow-sm) !important;
+  background-color: var(--canvas-bg-surface) !important;
+  overflow: visible !important;
+  /* Allow shadows to spill if needed */
 }
 
 .el-card__header {
-  background: var(--canvas-bg-secondary) !important;
   border-bottom: 1px solid var(--canvas-border-light) !important;
-  border-radius: 12px 12px 0 0 !important;
+  padding: 12px 20px !important;
 }
 
-/* 按钮样式 */
-.el-button--primary {
-  background: linear-gradient(135deg, var(--canvas-primary) 0%, var(--canvas-primary-light) 100%) !important;
-  border: none !important;
-  border-radius: 8px !important;
-  font-weight: 500 !important;
-  transition: all 0.2s ease !important;
+.el-card__body {
+  padding: 20px !important;
 }
 
-.el-button--primary:hover {
-  transform: translateY(-1px);
-  box-shadow: var(--canvas-shadow-md);
-}
-
-.el-button {
-  border-radius: 8px !important;
-  font-weight: 500 !important;
-  transition: all 0.2s ease !important;
-}
-
-.el-button:hover {
-  transform: translateY(-1px);
-}
-
-/* 表格样式 */
-.flat-table {
-  border-radius: 12px !important;
-  overflow: hidden;
-}
-
-.el-table th {
-  background: var(--canvas-bg-secondary) !important;
-  color: var(--canvas-text-primary) !important;
-  font-weight: 600 !important;
-}
-
-.el-table td {
-  border-bottom: 1px solid var(--canvas-border-light) !important;
-}
-
-.el-table__row:hover > td {
-  background: var(--canvas-bg-secondary) !important;
-}
-
-/* 对话框样式 */
-.el-dialog {
-  border-radius: 16px !important;
-  box-shadow: var(--canvas-shadow-xl) !important;
-}
-
-.el-dialog__header {
-  background: var(--canvas-bg-secondary) !important;
-  border-bottom: 1px solid var(--canvas-border-light) !important;
-  border-radius: 16px 16px 0 0 !important;
-  padding: 24px 24px 16px 24px !important;
-}
-
-.el-dialog__title {
-  color: var(--canvas-text-primary) !important;
-  font-weight: 600 !important;
-  font-size: 18px !important;
-}
-
-/* 表单样式 */
-.el-form-item__label {
-  color: var(--canvas-text-primary) !important;
-  font-weight: 500 !important;
-}
-
+/* Inputs */
 .el-input__wrapper {
-  border-radius: 8px !important;
-  border: 1px solid var(--canvas-border-medium) !important;
+  border-radius: var(--radius-md) !important;
+  box-shadow: 0 0 0 1px var(--canvas-border) inset !important;
+  padding: 4px 10px !important;
+  /* Smaller padding */
   transition: all 0.2s ease !important;
 }
 
 .el-input__wrapper:hover {
-  border-color: var(--canvas-primary) !important;
+  box-shadow: 0 0 0 1px var(--gray-400) inset !important;
 }
 
 .el-input__wrapper.is-focus {
-  border-color: var(--canvas-primary) !important;
-  box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.1) !important;
+  box-shadow: 0 0 0 2px var(--primary-100) inset, 0 0 0 1px var(--canvas-primary) inset !important;
 }
 
-/* 开关样式 */
-.el-switch {
-  --el-switch-on-color: var(--canvas-primary) !important;
+/* Menu */
+.el-menu {
+  border-right: none !important;
+  background-color: transparent !important;
 }
 
-/* 统计卡片样式 */
-.stat-card {
-  background: var(--canvas-bg-primary);
-  border: 1px solid var(--canvas-border-light);
-  border-radius: 16px;
-  padding: 24px;
-  box-shadow: var(--canvas-shadow-sm);
-  transition: all 0.3s ease;
-  display: flex;
-  align-items: center;
-  gap: 16px;
+.el-menu-item {
+  border-radius: var(--radius-md) !important;
+  margin: 4px 12px !important;
+  height: 40px !important;
+  /* Smaller height */
+  line-height: 40px !important;
+  color: var(--canvas-text-secondary) !important;
+  font-size: 14px !important;
 }
 
-.stat-card:hover {
-  transform: translateY(-2px);
-  box-shadow: var(--canvas-shadow-lg);
+.el-menu-item:hover {
+  background-color: var(--canvas-bg-hover) !important;
+  color: var(--canvas-text-primary) !important;
 }
 
-.stat-icon {
-  width: 48px;
-  height: 48px;
-  border-radius: 12px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: var(--canvas-bg-secondary);
+.el-menu-item.is-active {
+  background-color: var(--primary-50) !important;
+  color: var(--canvas-primary) !important;
+  font-weight: 600 !important;
 }
 
-.stat-number {
-  font-size: 32px;
-  font-weight: 700;
-  color: var(--canvas-text-primary);
-  line-height: 1;
+.el-menu-item .el-icon {
+  color: inherit !important;
 }
 
-.stat-label {
-  font-size: 14px;
-  color: var(--canvas-text-secondary);
-  font-weight: 500;
-  margin-top: 4px;
+/* Tables */
+.el-table {
+  --el-table-header-bg-color: var(--gray-50) !important;
+  --el-table-row-hover-bg-color: var(--gray-50) !important;
+  border-radius: var(--radius-lg) !important;
+  overflow: hidden !important;
 }
 
-/* 快捷入口卡片 */
-.entrance-card {
-  background: var(--canvas-bg-primary);
-  border: 1px solid var(--canvas-border-light);
-  border-radius: 16px;
-  padding: 24px;
-  text-align: center;
-  cursor: pointer;
-  transition: all 0.3s ease;
-  box-shadow: var(--canvas-shadow-sm);
+.el-table th.el-table__cell {
+  font-weight: 600 !important;
+  color: var(--canvas-text-secondary) !important;
+  background-color: var(--gray-50) !important;
+  padding: 8px 0 !important;
+  /* Smaller padding */
 }
 
-.entrance-card:hover {
-  transform: translateY(-4px);
-  box-shadow: var(--canvas-shadow-lg);
-  border-color: var(--canvas-primary);
+.el-table td.el-table__cell {
+  padding: 8px 0 !important;
+  /* Smaller padding */
 }
 
-.entrance-icon {
-  width: 64px;
-  height: 64px;
-  border-radius: 16px;
-  background: linear-gradient(135deg, var(--canvas-primary) 0%, var(--canvas-primary-light) 100%);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  margin: 0 auto 16px;
-  color: white;
-  font-size: 24px;
+/* Table Operation Buttons */
+.el-table .el-button {
+  padding: 8px 10px !important;
+  height: 26px !important;
+  font-size: 13px !important;
 }
 
-.entrance-card h3 {
-  color: var(--canvas-text-primary);
-  font-size: 18px;
-  font-weight: 600;
-  margin: 0 0 8px;
+/* Dialogs */
+.el-dialog {
+  border-radius: var(--radius-xl) !important;
+  box-shadow: var(--canvas-shadow-lg) !important;
+  padding: 0 !important;
+  overflow: hidden !important;
 }
 
-.entrance-card p {
-  color: var(--canvas-text-secondary);
-  font-size: 14px;
-  margin: 0;
-  line-height: 1.5;
+.el-dialog__header {
+  margin-right: 0 !important;
+  padding: 16px 24px !important;
+  border-bottom: 1px solid var(--canvas-border-light);
 }
 
-/* 问候区域 */
-.greeting-section {
-  background: linear-gradient(135deg, var(--canvas-primary) 0%, var(--canvas-primary-light) 100%);
-  border-radius: 20px;
-  padding: 32px;
-  color: var(--canvas-text-inverse);
-  margin-bottom: 32px;
-  box-shadow: var(--canvas-shadow-lg);
+.el-dialog__body {
+  padding: 20px 24px !important;
 }
 
-.greeting-content h1 {
-  font-size: 36px;
-  font-weight: 700;
-  margin: 0 0 8px;
+.el-dialog__footer {
+  padding: 12px 24px !important;
+  border-top: 1px solid var(--canvas-border-light);
+  background-color: var(--gray-50);
 }
 
-.date-time {
-  font-size: 16px;
-  opacity: 0.9;
-  margin: 0;
-}
-
-/* 响应式设计 */
-@media (max-width: 768px) {
-  .sidebar {
-    width: 100% !important;
-    position: fixed;
-    z-index: 1000;
-  }
-  
-  .entrance-grid {
-    grid-template-columns: 1fr !important;
-  }
-  
-  .stats-grid {
-    grid-template-columns: 1fr !important;
-  }
-}
-
-/* 动画效果 */
-@keyframes fadeInUp {
-  from {
-    opacity: 0;
-    transform: translateY(20px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-.stat-card,
-.entrance-card {
-  animation: fadeInUp 0.6s ease forwards;
-}
-
-/* 滚动条样式 */
+/* Scrollbar */
 ::-webkit-scrollbar {
   width: 6px;
   height: 6px;
 }
 
 ::-webkit-scrollbar-track {
-  background: var(--canvas-bg-secondary);
+  background: transparent;
 }
 
 ::-webkit-scrollbar-thumb {
-  background: var(--canvas-border-dark);
+  background: var(--gray-300);
   border-radius: 3px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: var(--canvas-gray-500);
+  background: var(--gray-400);
+}
+
+/* Pagination Overrides */
+.el-pagination.is-background .el-pager li.is-active {
+  background-color: var(--canvas-primary) !important;
+  color: #fff !important;
+}
+
+.el-pagination.is-background .el-pager li:not(.is-disabled):hover {
+  color: var(--canvas-primary) !important;
+}
+
+.el-pager li.is-active {
+  color: var(--canvas-primary) !important;
+}
+
+/* Select Dropdown Overrides */
+.el-select-dropdown__item.selected {
+  color: var(--canvas-primary) !important;
+  font-weight: 600;
+}
+
+.el-select .el-input.is-focus .el-input__wrapper {
+  box-shadow: 0 0 0 1px var(--canvas-primary) inset !important;
+}
+
+/* Checkbox & Radio */
+.el-checkbox__input.is-checked .el-checkbox__inner,
+.el-checkbox__input.is-indeterminate .el-checkbox__inner {
+  background-color: var(--canvas-primary) !important;
+  border-color: var(--canvas-primary) !important;
+}
+
+.el-checkbox__input.is-checked+.el-checkbox__label {
+  color: var(--canvas-primary) !important;
+}
+
+.el-radio__input.is-checked .el-radio__inner {
+  background-color: var(--canvas-primary) !important;
+  border-color: var(--canvas-primary) !important;
+}
+
+.el-radio__input.is-checked+.el-radio__label {
+  color: var(--canvas-primary) !important;
+}
+
+/* Switch */
+.el-switch.is-checked .el-switch__core {
+  border-color: var(--canvas-primary) !important;
+  background-color: var(--canvas-primary) !important;
+}
+
+/* Tags */
+.el-tag--primary {
+  --el-tag-bg-color: var(--primary-50) !important;
+  --el-tag-border-color: var(--primary-200) !important;
+  --el-tag-text-color: var(--canvas-primary) !important;
+}
+
+/* Loading */
+.el-loading-spinner .path {
+  stroke: var(--canvas-primary) !important;
+}
+
+/* Links */
+.el-link.el-link--primary {
+  --el-link-text-color: var(--canvas-primary) !important;
+  --el-link-hover-text-color: var(--canvas-primary-light) !important;
+}
+
+/* Tabs */
+.el-tabs__item.is-active,
+.el-tabs__item:hover {
+  color: var(--canvas-primary) !important;
+}
+
+.el-tabs__active-bar {
+  background-color: var(--canvas-primary) !important;
+}
+
+/* Steps */
+.el-step__head.is-finish {
+  color: var(--canvas-primary) !important;
+  border-color: var(--canvas-primary) !important;
+}
+
+.el-step__title.is-finish {
+  color: var(--canvas-primary) !important;
+}
+
+/* Slider */
+.el-slider__bar {
+  background-color: var(--canvas-primary) !important;
+}
+
+.el-slider__button {
+  border-color: var(--canvas-primary) !important;
+}
+
+/* DatePicker */
+.el-date-table td.today .el-date-table-cell__text {
+  color: var(--canvas-primary) !important;
+}
+
+.el-date-table td.available:hover {
+  color: var(--canvas-primary) !important;
+}
+
+.el-date-table td.current:not(.disabled) .el-date-table-cell__text {
+  background-color: var(--canvas-primary) !important;
+}
+
+.el-picker-panel__shortcut:hover {
+  color: var(--canvas-primary) !important;
+}
+
+/* Dropdown */
+.el-dropdown-menu__item:not(.is-disabled):focus,
+.el-dropdown-menu__item:not(.is-disabled):hover {
+  background-color: var(--primary-50) !important;
+  color: var(--canvas-primary) !important;
+}
+
+/* Radio Button */
+.el-radio-button__original-radio:checked+.el-radio-button__inner {
+  background-color: var(--canvas-primary) !important;
+  border-color: var(--canvas-primary) !important;
+  box-shadow: -1px 0 0 0 var(--canvas-primary) !important;
+}
+
+.el-radio-button__original-radio:checked+.el-radio-button__inner:hover {
+  color: #fff !important;
+}
+
+/* Backtop */
+.el-backtop {
+  color: var(--canvas-primary) !important;
+}
+
+.el-backtop:hover {
+  background-color: var(--primary-50) !important;
+}
+
+/* Message & Notification */
+.el-message--success .el-message__content {
+  color: var(--canvas-success) !important;
+}
+
+.el-message--warning .el-message__content {
+  color: var(--canvas-warning) !important;
+}
+
+.el-message--error .el-message__content {
+  color: var(--canvas-error) !important;
+}
+
+.el-message--info .el-message__content {
+  color: var(--canvas-info) !important;
+}
+
+.el-notification__title {
+  color: var(--canvas-text-primary) !important;
+}
+
+/* MessageBox */
+.el-message-box__headerbtn:hover .el-message-box__close {
+  color: var(--canvas-primary) !important;
+}
+
+.el-message-box__btns .el-button--primary {
+  background-color: var(--canvas-primary) !important;
+  color: #fff !important;
+}
+
+.el-message-box__btns .el-button--primary:hover {
+  background-color: var(--canvas-primary-dark) !important;
+}
+
+/* Upload */
+.el-upload-dragger:hover {
+  border-color: var(--canvas-primary) !important;
+}
+
+.el-upload-dragger.is-dragover {
+  background-color: var(--primary-50) !important;
+  border-color: var(--canvas-primary) !important;
+}
+
+/* Progress */
+.el-progress-bar__inner {
+  background-color: var(--canvas-primary) !important;
+}
+
+/* Selection */
+::selection {
+  background-color: var(--primary-200);
+  color: var(--canvas-text-primary);
+}
+
+/* Tooltip */
+.el-tooltip__popper {
+  background-color: var(--canvas-bg-surface) !important;
+  border-color: var(--canvas-border) !important;
+}
+
+.el-tooltip__popper[x-placement^=top] .popper__arrow {
+  border-top-color: var(--canvas-border) !important;
+}
+
+.el-tooltip__popper[x-placement^=bottom] .popper__arrow {
+  border-bottom-color: var(--canvas-border) !important;
+}
+
+.el-tooltip__popper[x-placement^=left] .popper__arrow {
+  border-left-color: var(--canvas-border) !important;
+}
+
+.el-tooltip__popper[x-placement^=right] .popper__arrow {
+  border-right-color: var(--canvas-border) !important;
+}
+
+/* Alert */
+.el-alert--info.is-light {
+  color: var(--canvas-primary);
+}
+
+.el-alert--info.is-light .el-alert__description {
+  color: var(--canvas-primary);
+}
+
+/* Dialog */
+.el-dialog__headerbtn .el-dialog__close {
+  color: var(--canvas-primary);
+  font-size: inherit;
 }
