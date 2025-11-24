@@ -3,8 +3,7 @@
 [![Tauri](https://img.shields.io/badge/Tauri-2.0-ffc131?logo=tauri)](https://tauri.app)
 [![Vue](https://img.shields.io/badge/Vue-3.0-4FC08D?logo=vue.js)](https://vuejs.org)
 [![TypeScript](https://img.shields.io/badge/TypeScript-5.0-3178C6?logo=typescript)](https://www.typescriptlang.org)
-[![License](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
-
+[![License](https://img.shields.io/badge/License-AGPL--3.0-blue.svg)](LICENSE)
 一个基于Tauri框架开发的跨平台邮件批量发送工具，支持Excel文件导入，实现高效的批量邮件发送。
 
 ## 📖 项目来源
@@ -229,7 +228,7 @@ npm run type-check
 
 ### 已完成 ✅
 
-- [x] 用户认证系统
+- [x] 软件保护功能
 - [x] SMTP配置管理
 - [x] Excel导入功能
 - [x] 基础批量发送
