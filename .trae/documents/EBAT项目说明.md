@@ -249,7 +249,6 @@ user2@example.com,,标题2,内容2,,file3.xlsx
 ## 开发计划
 
 ### 已完成功能
-- ✅ 用户认证系统
 - ✅ SMTP配置管理
 - ✅ Excel导入功能
 - ✅ 基础批量发送
@@ -277,7 +276,6 @@ user2@example.com,,标题2,内容2,,file3.xlsx
 
 ## 许可证
 
-本项目采用 MIT 许可证，详情请查看 LICENSE 文件。
 
 ---
 
